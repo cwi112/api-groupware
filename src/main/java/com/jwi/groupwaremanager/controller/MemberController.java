@@ -1,0 +1,129 @@
+package com.jwi.groupwaremanager.controller;
+
+import com.jwi.groupwaremanager.entity.Member;
+import com.jwi.groupwaremanager.enums.member.Position;
+import com.jwi.groupwaremanager.model.common.CommonResult;
+import com.jwi.groupwaremanager.model.common.ListResult;
+import com.jwi.groupwaremanager.model.common.SingleResult;
+import com.jwi.groupwaremanager.model.member.*;
+import com.jwi.groupwaremanager.service.HolidayService;
+import com.jwi.groupwaremanager.service.MemberService;
+import com.jwi.groupwaremanager.service.ResponseService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+
+@Api(tags = "직원 관리")
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/v1/member")
+public class MemberController {
+    private final MemberService memberService;
+    private final HolidayService holidayService;
+
+    @ApiOperation(value = "직원 등록")
+    @PostMapping("/new-join")
+    public CommonResult setMemberJoin(@RequestBody @Valid MemberJoinRequest request) {
+        Member member = memberService.setMemberJoin(request);
+        holidayService.setCount(member.getId(), member.getDateIn());
+        return ResponseService.getSuccessResult();
+    }
+
+    @ApiOperation(value = "부서별 조회")
+    @GetMapping("/search-department")
+    public ListResult<MemberManagerItem> getMemberDepartment(String department) {
+        return ResponseService.getListResult(memberService.getMemberDepartment(department), true);
+    }
+
+    @ApiOperation(value = "직급별 조회")
+    @GetMapping("/search-position")
+    public ListResult<MemberManagerItem> getMemberPosition(Position position) {
+        return ResponseService.getListResult(memberService.getMemberPosition(position), true);
+    }
+
+    @ApiOperation(value = "이름 조회")
+    @GetMapping("/search-name")
+    public ListResult<MemberManagerItem> getMemberName(String name) {
+        return ResponseService.getListResult(memberService.getMembersName(name), true);
+    }
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "아이디 조회")
+    @GetMapping("/search-id/{memberId}")
+    public SingleResult<MemberManagerItem> getMember(@PathVariable long memberId) {
+        return ResponseService.getSingleResult(memberService.getMember(memberId));
+    }
+
+
+    @ApiOperation(value = "전체 직원 리스트 조회")
+    @GetMapping("/all")
+    public ListResult<MemberManagerItem> getMembers() {
+        return ResponseService.getListResult(memberService.getMembers(), true);
+    }
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "내 정보 조회")
+    @GetMapping("/search-id-user/{memberId}")
+    public SingleResult<MemberUserItem> getMyInfo(@PathVariable long memberId) {
+        return ResponseService.getSingleResult(memberService.getMyInfo(memberId));
+    }
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "비밀번호 변경")
+    @PutMapping("/put-password/{memberId}")
+    public CommonResult putPassword(@PathVariable long memberId, PutMemberPasswordRequest request) {
+        memberService.putPassword(memberId, request);
+        return ResponseService.getSuccessResult();
+    }
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "관리자로 권한 변경")
+    @PutMapping("/put-admin-true/{memberId}")
+    public CommonResult putIsAdminManager(@PathVariable long memberId) {
+        memberService.putIsAdminManager(memberId);
+        return ResponseService.getSuccessResult();
+    }
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "임직원으로 권한 변경")
+    @PutMapping("/put-admin-false/{memberId}")
+    public CommonResult putIsAdmin(@PathVariable long memberId) {
+        memberService.putIsAdmin(memberId);
+        return ResponseService.getSuccessResult();
+    }
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "퇴사처리")
+    @DeleteMapping("/del-id/{memberId}")
+    public CommonResult delMemberIsEnable(@PathVariable long memberId) {
+        memberService.putIsEnable(memberId);
+        return ResponseService.getSuccessResult();
+    }
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "정보 수정(user)")
+    @PutMapping("/put-user/{memberId}")
+    public CommonResult putUserInfo(@PathVariable long memberId, @RequestBody @Valid PutMemberUserRequest request) {
+        memberService.putUserInfo(memberId, request);
+        return ResponseService.getSuccessResult();
+    }
+}

@@ -1,0 +1,21 @@
+package com.jwi.groupwaremanager.repository;
+
+import com.jwi.groupwaremanager.entity.Attendance;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+
+public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
+    Optional<Attendance> findByDateCriteriaAndMember_Id(LocalDate dateCriteria, long memberId);
+
+    List<Attendance> findAllByDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqualAndMember_IdOrderByIdDesc(LocalDate dateCriteriaStart, LocalDate dateCriteriaEnd, long memberId);
+
+    List<Attendance> findAllByMember_Name(String name);
+
+    Optional<Attendance> findByDateCriteriaAndMember_Id(LocalDate dateCriteria, Long member_id);
+
+
+}
