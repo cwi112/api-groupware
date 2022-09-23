@@ -64,7 +64,7 @@ public class AttendanceService {
     }
 
     // 관리자 - 날짜별 조회
-    public ListResult<AttendanceItem> getDateCriteria(long memberId, LocalDate dateCriteriaStart, LocalDate dateCriteriaEnd) {
+    public ListResult<AttendanceItem> getDateCriteria(LocalDate dateCriteriaStart, LocalDate dateCriteriaEnd) {
         LocalDate dateStart = LocalDate.of(
                 dateCriteriaStart.getYear(),
                 dateCriteriaStart.getMonthValue(),
@@ -79,8 +79,8 @@ public class AttendanceService {
         );
 
         List<Attendance> attendances =
-                attendanceRepository.findAllByDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqualAndMember_IdOrderByIdDesc
-                        (dateStart, dateEnd, memberId);
+                attendanceRepository.findAllByDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqualOrderByIdDesc
+                        (dateStart, dateEnd);
         List<AttendanceItem> result = new LinkedList<>();
         attendances.forEach(attendance -> {
             AttendanceItem attendanceUserItem = new AttendanceItem.AttendanceItemBuilder(attendance).build();
@@ -128,5 +128,27 @@ public class AttendanceService {
 
         return attendanceRepository.countByMember_IdAndDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqual
                 (member.getId(), dateStart, dateEnd);
+    }
+
+    // 전체 출퇴근 리스트 조회 (관리자용)
+    public ListResult<AttendanceItem> getListAttendance() {
+        List<Attendance> attendances = attendanceRepository.findAll();
+        List<AttendanceItem> result = new LinkedList<>();
+        attendances.forEach(attendance -> {
+            AttendanceItem attendanceItem = new AttendanceItem.AttendanceItemBuilder(attendance).build();
+            result.add(attendanceItem);
+        });
+        return ListConvertService.settingResult(result);
+    }
+
+    // 오늘의 출퇴근 시간 확인 (직원용)
+    public AttendanceUserItem getTodayAttendance(long memberId) {
+        LocalDate dateStart = LocalDate.now();
+        LocalDate dateEnd = LocalDate.now();
+        Attendance attendances = attendanceRepository.findAllByDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqualAndMember_Id(dateStart, dateEnd, memberId);
+
+        if (null == attendances) throw new CNoAttendanceRecordException();
+
+        return new AttendanceUserItem.AttendanceUserItemBuilder(attendances).build();
     }
 }

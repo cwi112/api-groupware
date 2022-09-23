@@ -14,7 +14,7 @@ import java.util.Optional;
 public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
     Optional<Attendance> findByDateCriteriaAndMember_Id(LocalDate dateCriteria, long memberId);
 
-    List<Attendance> findAllByDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqualAndMember_IdOrderByIdDesc(LocalDate dateCriteriaStart, LocalDate dateCriteriaEnd, long memberId);
+    List<Attendance> findAllByDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqualOrderByIdDesc(LocalDate dateCriteriaStart, LocalDate dateCriteriaEnd);
 
     List<Attendance> findAllByMember_Name(String name);
 
@@ -22,5 +22,5 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
     long countByMember_IdAndDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqual(Long member_id, LocalDate dateCriteria, LocalDate dateCriteria2);
 
-
+    Attendance findAllByDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqualAndMember_Id(LocalDate dateStartCriteria, LocalDate dateEndCriteria, Long member_id);
 }

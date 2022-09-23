@@ -10,6 +10,7 @@ import com.jwi.groupwaremanager.model.common.ListResult;
 import com.jwi.groupwaremanager.model.common.SingleResult;
 import com.jwi.groupwaremanager.repository.AttendanceRepository;
 import com.jwi.groupwaremanager.service.AttendanceService;
+import com.jwi.groupwaremanager.service.ListConvertService;
 import com.jwi.groupwaremanager.service.MemberService;
 import com.jwi.groupwaremanager.service.ResponseService;
 import io.swagger.annotations.Api;
@@ -64,17 +65,16 @@ public class AttendanceController {
        return ResponseService.getSuccessResult();
    }
 
-   @ApiImplicitParams({
-           @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
-   })
+
    @ApiOperation(value = "관리자가 날짜별 조회")
-   @GetMapping("/get-date-criteria/{memberId}")
+   @GetMapping("/get-date-criteria")
    public ListResult<AttendanceItem> getDateCriteria(
-           @PathVariable long memberId,
-           @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd")LocalDate dateStart,
-           @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd")LocalDate dateEnd
+           @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd")LocalDate dateStart,
+           @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd")LocalDate dateEnd
            ) {
-       return ResponseService.getListResult(attendanceService.getDateCriteria(memberId, dateStart, dateEnd), true);
+       if (dateStart != null && dateEnd != null) {
+           return ResponseService.getListResult(attendanceService.getDateCriteria(dateStart, dateEnd), true);
+       } else return ResponseService.getListResult(attendanceService.getListAttendance(), true);
    }
 
    @ApiOperation(value = "관리자가 이름별 조회")
@@ -86,7 +86,7 @@ public class AttendanceController {
    @ApiImplicitParams({
            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
    })
-   @ApiOperation(value = "이달의 근무일수 확인")
+   @ApiOperation(value = "이달의 근무일수 확인(년, 월 줘야함)")
    @GetMapping("/month-work-day/{memberId}")
    public long getMonthWorkDay(@PathVariable long memberId, int year, int month) {
        Member member = memberService.getMemberId(memberId);
@@ -96,11 +96,22 @@ public class AttendanceController {
     @ApiImplicitParams({
             @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
     })
-    @ApiOperation(value = "이달의 근무일수 확인")
+    @ApiOperation(value = "이달의 근무일수 확인(년, 월 안 줌)")
     @GetMapping("/month-work-day-copy/{memberId}")
     public long getMonthWorkDay(@PathVariable long memberId) {
         Member member = memberService.getMemberId(memberId);
         return attendanceService.getMonthWorkCopy(member);
     }
 
+    @ApiOperation(value = "전체 출퇴근 리스트 조회 (관리자용)")
+    @GetMapping("/list-all")
+    public ListResult<AttendanceItem> getListAttendance() {
+       return ResponseService.getListResult(attendanceService.getListAttendance(), true);
+    }
+
+    @ApiOperation(value = "오늘의 출퇴근 시간 확인 (직원용)")
+    @GetMapping("/today-user/{memberId}")
+    public SingleResult<AttendanceUserItem> getTodayAttendance(@PathVariable long memberId) {
+       return ResponseService.getSingleResult(attendanceService.getTodayAttendance(memberId));
+    }
 }

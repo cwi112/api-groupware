@@ -108,4 +108,10 @@ public class ExceptionAdvice {
     protected CommonResult defaultException(HttpServletRequest request, CAlreadyReturnApprovalException e) {
         return ResponseService.getFailResult(ResultCode.ALREADY_RETURN_APPROVAL);
     }
+
+    @ExceptionHandler(CNoAttendanceRecordException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    protected CommonResult defaultException(HttpServletRequest request, CNoAttendanceRecordException e) {
+        return ResponseService.getFailResult(ResultCode.NO_ATTENDANCE_RECORD);
+    }
 }
