@@ -1,12 +1,14 @@
 package com.jwi.groupwaremanager.controller;
 
 import com.jwi.groupwaremanager.entity.Attendance;
+import com.jwi.groupwaremanager.entity.HolidayUpload;
 import com.jwi.groupwaremanager.entity.Member;
 import com.jwi.groupwaremanager.enums.attendance.AttendanceType;
 import com.jwi.groupwaremanager.model.attendance.*;
 import com.jwi.groupwaremanager.model.common.CommonResult;
 import com.jwi.groupwaremanager.model.common.ListResult;
 import com.jwi.groupwaremanager.model.common.SingleResult;
+import com.jwi.groupwaremanager.repository.AttendanceRepository;
 import com.jwi.groupwaremanager.service.AttendanceService;
 import com.jwi.groupwaremanager.service.MemberService;
 import com.jwi.groupwaremanager.service.ResponseService;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.time.LocalDate;
+import java.util.List;
 
 
 @Api(tags = "출결 관리")
@@ -80,39 +83,24 @@ public class AttendanceController {
        return ResponseService.getListResult(attendanceService.getNameAttendances(name), true);
    }
 
-//   @ApiOperation(value = "관리자가 출근시간 변경")
-//   @PutMapping("/attendance/{memberId}")
-//   public CommonResult putAttendanceTime(
-//           @PathVariable long memberId,
-//           @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate dateCriteria,
-//           @RequestBody @Valid PutAttendanceTimeRequest request) {
-//       Member member = memberService.getMemberId(memberId);
-//       attendanceService.putAttendanceTime(member.getId(), dateCriteria, request);
-//
-//       return ResponseService.getSuccessResult();
-//   }
-//
-//    @ApiOperation(value = "관리자가 퇴근시간 변경")
-//    @PutMapping("/leave/{memberId}")
-//    public CommonResult putLeaveTime(
-//            @PathVariable long memberId,
-//            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate dateCriteria,
-//            @RequestBody @Valid PutLeaveTimeRequest request) {
-//        Member member = memberService.getMemberId(memberId);
-//        attendanceService.putLeaveTime(member.getId(), dateCriteria, request);
-//
-//        return ResponseService.getSuccessResult();
-//    }
-//
-//    @ApiOperation(value = "관리자가 조퇴시간 변경")
-//    @PutMapping("/early-leave/{memberId}")
-//    public CommonResult putEarlyLeaveTime(
-//            @PathVariable long memberId,
-//            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate dateCriteria,
-//            @RequestBody @Valid PutEarlyLeaveTimeRequest request) {
-//        Member member = memberService.getMemberId(memberId);
-//        attendanceService.putEarlyLeaveTime(member.getId(), dateCriteria, request);
-//
-//        return ResponseService.getSuccessResult();
-//    }
+   @ApiImplicitParams({
+           @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+   })
+   @ApiOperation(value = "이달의 근무일수 확인")
+   @GetMapping("/month-work-day/{memberId}")
+   public long getMonthWorkDay(@PathVariable long memberId, int year, int month) {
+       Member member = memberService.getMemberId(memberId);
+       return attendanceService.getMonthWork(member, year, month);
+   }
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "이달의 근무일수 확인")
+    @GetMapping("/month-work-day-copy/{memberId}")
+    public long getMonthWorkDay(@PathVariable long memberId) {
+        Member member = memberService.getMemberId(memberId);
+        return attendanceService.getMonthWorkCopy(member);
+    }
+
 }

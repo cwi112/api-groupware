@@ -13,5 +13,6 @@ public interface HolidayUploadRepository extends JpaRepository<HolidayUpload, Lo
 
     Optional<HolidayUpload> findByIdAndMember_Id(long uploadId, long memberId);
 
-    List<HolidayUpload> findAllByDateCreateAndMember_Id(int selectStart, Long member_id);
+    List<HolidayUpload> findAllByDateCreateGreaterThanEqualAndDateCreateLessThanEqualAndMember_Id
+            (LocalDateTime dateStartTime, LocalDateTime dateEndTime, Long member_id);
 }

@@ -100,16 +100,6 @@ public class HolidayController {
         return ResponseService.getSuccessResult();
     }
 
-//    @ApiImplicitParams({
-//            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
-//    })
-//    @ApiOperation(value = "승인 처리")
-//    @PutMapping("/success/{memberId}")
-//    public CommonResult putApprovalState(@PathVariable long memberId) {
-//        holidayService.putApprovalState(memberId);
-//        return ResponseService.getSuccessResult();
-//    }
-
     @ApiOperation(value = "휴가 승인")
     @PutMapping("/user/{memberId}/upload/{uploadId}")
     public CommonResult putUserHolidayCompleted(@PathVariable long memberId, @PathVariable long uploadId) {
@@ -132,4 +122,14 @@ public class HolidayController {
         holidayService.setHolidayUser(member, request);
         return ResponseService.getSuccessResult();
     }
+
+    //    @ApiImplicitParams({
+//            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+//    })
+//    @ApiOperation(value = "승인 처리")
+//    @PutMapping("/success/{memberId}")
+//    public CommonResult putApprovalState(@PathVariable long memberId) {
+//        holidayService.putApprovalState(memberId);
+//        return ResponseService.getSuccessResult();
+//    }
 }

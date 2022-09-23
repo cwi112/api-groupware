@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Calendar;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
@@ -102,23 +103,30 @@ public class AttendanceService {
         return ListConvertService.settingResult(result);
     }
 
-//    // 관리자가 출근시간 변경
-//    public void putAttendanceTime(long memberId, LocalDate dateCriteria, PutAttendanceTimeRequest request) {
-//        Attendance attendance = attendanceRepository.findByDateCriteriaAndMember_Id(dateCriteria, memberId).orElseThrow(CMissingDataException::new);
-//        attendance.putAttendanceTime(request);
-//        attendanceRepository.save(attendance);
-//    }
-//    // 관리자가 퇴근시간 변경
-//    public void putLeaveTime(long memberId, LocalDate dateCriteria, PutLeaveTimeRequest request) {
-//        Attendance attendance = attendanceRepository.findByDateCriteriaAndMember_Id(dateCriteria, memberId).orElseThrow(CMissingDataException::new);
-//        attendance.putLeaveTime(request);
-//        attendanceRepository.save(attendance);
-//    }
-//
-//    // 관리자가 조퇴시간 변경
-//    public void putEarlyLeaveTime(long memberId, LocalDate dateCriteria, PutEarlyLeaveTimeRequest request) {
-//        Attendance attendance = attendanceRepository.findByDateCriteriaAndMember_Id(dateCriteria, memberId).orElseThrow(CMissingDataException::new);
-//        attendance.putEarlyLeaveTime(request);
-//        attendanceRepository.save(attendance);
-//    }
+    // 년 월을 주고 이달의 근무일수 출력
+    public long getMonthWork(Member member, int year, int month) {
+        LocalDate dateStart = LocalDate.of(year, month, 1);
+
+        Calendar cal = Calendar.getInstance();
+        cal.set(year, month, 0);
+        int maxDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
+        LocalDate dateEnd = LocalDate.of(year, month, maxDay);
+
+        return attendanceRepository.countByMember_IdAndDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqual
+                (member.getId(), dateStart, dateEnd);
+    }
+
+    // 년 월을 주지 않고 이 달의 근무일수 출력
+    public long getMonthWorkCopy(Member member) {
+        LocalDate dateStart = LocalDate.of(LocalDate.now().getYear(), LocalDate.now().getMonthValue(), 1);
+
+        Calendar cal = Calendar.getInstance();
+//        cal.set(LocalDate.now().getYear(), LocalDate.now().getMonthValue(), 0);
+
+        int maxDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
+        LocalDate dateEnd = LocalDate.of(LocalDate.now().getYear(), LocalDate.now().getMonthValue(), maxDay);
+
+        return attendanceRepository.countByMember_IdAndDateCriteriaGreaterThanEqualAndDateCriteriaLessThanEqual
+                (member.getId(), dateStart, dateEnd);
+    }
 }

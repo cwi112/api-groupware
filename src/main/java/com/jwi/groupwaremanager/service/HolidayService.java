@@ -128,7 +128,10 @@ public class HolidayService {
 
     // 사용자가 년도별로 연차 조회할 때
     public ListResult<HolidayUploadItem> getYearUploads(long memberId, int selectYear) {
-        List<HolidayUpload> holidayUploads = holidayUploadRepository.findAllByDateCreateAndMember_Id(selectYear, memberId);
+        LocalDateTime dateStart = LocalDateTime.of(selectYear, 1, 1, 0, 0, 0);
+        LocalDateTime dateEnd = LocalDateTime.of(selectYear, 12, 31, 23, 59, 59);
+        List<HolidayUpload> holidayUploads = holidayUploadRepository.findAllByDateCreateGreaterThanEqualAndDateCreateLessThanEqualAndMember_Id
+                (dateStart, dateEnd, memberId);
         List<HolidayUploadItem> result = new LinkedList<>();
         holidayUploads.forEach(holidayUpload -> {
             HolidayUploadItem holidayUploadItem = new HolidayUploadItem.HolidayUploadItemBuilder(holidayUpload).build();
