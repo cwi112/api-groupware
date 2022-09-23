@@ -2,6 +2,7 @@ package com.jwi.groupwaremanager.model.banner;
 
 import com.jwi.groupwaremanager.entity.Banner;
 import com.jwi.groupwaremanager.interfaces.CommonModelBuilder;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,10 +13,15 @@ import java.time.LocalDateTime;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class BannerDetailItem {
+    @ApiModelProperty(notes = "배너 등록번호")
     private Long id;
+    @ApiModelProperty(notes = "제목")
     private String title;
+    @ApiModelProperty(notes = "게시시작일")
     private LocalDate postStart;
+    @ApiModelProperty(notes = "게시종료일")
     private LocalDate postEnd;
+    @ApiModelProperty(notes = "등록일자")
     private LocalDateTime dateCreate;
 
     private BannerDetailItem(BannerDetailItemBuilder builder) {

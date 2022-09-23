@@ -11,8 +11,10 @@ import java.time.LocalDate;
 @Setter
 public class PutNoticeDateRequest {
     @NotNull
+    @ApiModelProperty(notes = "게시 시작일")
     private LocalDate noticeStart;
 
     @NotNull
+    @ApiModelProperty(notes = "게시 종료일")
     private LocalDate noticeEnd;
 }

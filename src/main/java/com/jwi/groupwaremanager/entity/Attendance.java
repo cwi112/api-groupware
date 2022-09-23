@@ -2,10 +2,6 @@ package com.jwi.groupwaremanager.entity;
 
 import com.jwi.groupwaremanager.enums.attendance.AttendanceType;
 import com.jwi.groupwaremanager.interfaces.CommonModelBuilder;
-import com.jwi.groupwaremanager.model.attendance.AttendanceUserRequest;
-import com.jwi.groupwaremanager.model.attendance.PutAttendanceTimeRequest;
-import com.jwi.groupwaremanager.model.attendance.PutEarlyLeaveTimeRequest;
-import com.jwi.groupwaremanager.model.attendance.PutLeaveTimeRequest;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AccessLevel;
 import lombok.Getter;

@@ -12,14 +12,23 @@ import java.time.LocalDateTime;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class HolidayUploadItem {
+    @ApiModelProperty(notes = "결재 등록번호")
     private Long uploadId;
+    @ApiModelProperty(notes = "직원명 + 부서명")
     private String memberFullName;
+    @ApiModelProperty(notes = "제목")
     private String title;
+    @ApiModelProperty(notes = "내용")
     private String content;
+    @ApiModelProperty(notes = "휴가타입")
     private String holidayType;
+    @ApiModelProperty(notes = "휴가 시작일")
     private LocalDateTime startHoliday;
+    @ApiModelProperty(notes = "휴가 종료일")
     private LocalDateTime endHoliday;
+    @ApiModelProperty(notes = "사용일수")
     private String useHoliday;
+    @ApiModelProperty(notes = "승인상태")
     private String approvalState;
 
     @ApiModelProperty(notes = "승인시간 > 결재완료 때만 작동")
