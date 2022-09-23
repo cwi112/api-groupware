@@ -1,4 +1,4 @@
-package com.jwi.groupwaremanager.model.member;
+package com.jwi.groupwaremanager.model.login;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;

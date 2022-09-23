@@ -1,4 +1,4 @@
-package com.jwi.groupwaremanager.model.member;
+package com.jwi.groupwaremanager.model.login;
 
 import com.jwi.groupwaremanager.entity.Member;
 import com.jwi.groupwaremanager.interfaces.CommonModelBuilder;
