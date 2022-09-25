@@ -47,21 +47,6 @@ public class Attendance {
     @Column(nullable = false)
     private LocalDateTime dateUpdate;
 
-    public void putEarlyLeaveTime(PutEarlyLeaveTimeRequest request) {
-        this.earlyLeaveTime = request.getEarlyLeaveTime();
-        this.dateUpdate = LocalDateTime.now();
-    }
-
-    public void putLeaveTime(PutLeaveTimeRequest request) {
-        this.leaveTime = request.getLeaveTime();
-        this.dateUpdate = LocalDateTime.now();
-    }
-
-    public void putAttendanceTime(PutAttendanceTimeRequest request) {
-        this.attendanceTime = request.getAttendanceTime();
-        this.dateUpdate = LocalDateTime.now();
-    }
-
     public void putAttendanceType(AttendanceType attendanceType) {
         this.attendanceType = attendanceType;
 

@@ -15,13 +15,11 @@ public class ResponseService {
     }
 
     public static <T> SingleResult<T> getSingleResult(T data) {
-
         SingleResult<T> result = new SingleResult<>();
         result.setData(data);
         setSuccessResult(result);
 
         return result;
-
     }
 
     public static CommonResult getSuccessResult() {

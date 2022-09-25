@@ -2,10 +2,7 @@ package com.jwi.groupwaremanager.entity;
 
 import com.jwi.groupwaremanager.enums.member.Position;
 import com.jwi.groupwaremanager.interfaces.CommonModelBuilder;
-import com.jwi.groupwaremanager.model.member.MemberJoinRequest;
-import com.jwi.groupwaremanager.model.member.PutMemberPasswordRequest;
-import com.jwi.groupwaremanager.model.member.PutMemberRequest;
-import com.jwi.groupwaremanager.model.member.PutMemberUserRequest;
+import com.jwi.groupwaremanager.model.member.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -69,6 +66,10 @@ public class Member {
 
     @Column(nullable = false)
     private LocalDateTime dateUpdate;
+
+    public void putPosition(PutMemberPositionRequest request) {
+        this. position = request.position;
+    }
 
     public void putUserInfo(PutMemberUserRequest request) {
         this.phone = request.getPhone();

@@ -126,4 +126,16 @@ public class MemberController {
         memberService.putUserInfo(memberId, request);
         return ResponseService.getSuccessResult();
     }
+
+    // 직급 수정 (관리자용)
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "직급 수정 (관리자용)")
+    @PutMapping("/put-position/{memberId}")
+    public CommonResult putMemberPosition(@PathVariable long memberId, @RequestBody @Valid PutMemberPositionRequest request) {
+        memberService.putMemberPosition(memberId, request);
+        return ResponseService.getSuccessResult();
+    }
 }

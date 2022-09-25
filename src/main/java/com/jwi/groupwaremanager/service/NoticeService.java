@@ -1,13 +1,10 @@
 package com.jwi.groupwaremanager.service;
 
-import com.jwi.groupwaremanager.entity.Member;
 import com.jwi.groupwaremanager.entity.Notice;
 import com.jwi.groupwaremanager.enums.notice.NoticeStatus;
 import com.jwi.groupwaremanager.exception.CMissingDataException;
-import com.jwi.groupwaremanager.exception.CValidNotAccountException;
 import com.jwi.groupwaremanager.model.common.ListResult;
 import com.jwi.groupwaremanager.model.notice.*;
-import com.jwi.groupwaremanager.repository.MemberRepository;
 import com.jwi.groupwaremanager.repository.NoticeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

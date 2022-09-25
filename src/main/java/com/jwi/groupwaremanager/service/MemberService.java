@@ -4,8 +4,6 @@ import com.jwi.groupwaremanager.entity.Member;
 import com.jwi.groupwaremanager.enums.member.Position;
 import com.jwi.groupwaremanager.exception.*;
 import com.jwi.groupwaremanager.model.common.ListResult;
-import com.jwi.groupwaremanager.model.login.MemberLoginRequest;
-import com.jwi.groupwaremanager.model.login.MemberLoginResponse;
 import com.jwi.groupwaremanager.model.member.*;
 import com.jwi.groupwaremanager.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
@@ -138,6 +136,16 @@ public class MemberService {
 
     public Member getMemberId(long memberId) {
         return memberRepository.findById(memberId).orElseThrow(CValidNotAccountException::new);
+    }
+
+    // 직급 수정 (관리자용)
+    public void putMemberPosition (long memberId, PutMemberPositionRequest request) {
+        Member member = memberRepository.findById(memberId).orElseThrow(CMissingDataException::new);
+
+        if (!member.getIsEnable()) throw new CResignCompanyException();
+
+        member.putPosition(request);
+        memberRepository.save(member);
     }
 
 }

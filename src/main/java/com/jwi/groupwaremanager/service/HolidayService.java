@@ -13,15 +13,10 @@ import com.jwi.groupwaremanager.repository.HolidayCountRepository;
 import com.jwi.groupwaremanager.repository.HolidayHistoryRepository;
 import com.jwi.groupwaremanager.repository.HolidayUploadRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Service;
 
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.Year;
-import java.time.format.DateTimeFormatter;
-import java.util.Calendar;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
@@ -99,21 +94,12 @@ public class HolidayService {
     public void putCompanion(long uploadId, Member member) {
         Optional<HolidayUpload> findHolidayUpload = holidayUploadRepository.findByIdAndMember_Id(uploadId, member.getId());
 
-//        HolidayUpload holidayUpload = holidayUploadRepository.findById(memberId, uploadId).orElseThrow(CMissingDataException::new);
-
         if (findHolidayUpload.get().getApprovalState().equals(ApprovalState.RETURN_APPROVAL)) throw new CAlreadyReturnApprovalException();
 
         HolidayUpload holidayUpload = findHolidayUpload.get();
         holidayUpload.putCompanion();
         holidayUploadRepository.save(holidayUpload);
     }
-
-    // 관리자 승인결재
-//    public void putApprovalState(long memberId) {
-//        HolidayUpload holidayHistory = holidayUploadRepository.findById(memberId).orElseThrow(CMissingDataException::new);
-//        holidayHistory.putApprovalState();
-//        holidayUploadRepository.save(holidayHistory);
-//    }
 
     // ------사용자가 휴가 결재 신청할 때
     // 보유 일 수 보다 신청일 수가 더 많으면 예외처리

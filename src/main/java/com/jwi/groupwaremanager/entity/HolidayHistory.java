@@ -1,8 +1,6 @@
 package com.jwi.groupwaremanager.entity;
 
-import com.jwi.groupwaremanager.enums.holiday.ApprovalState;
 import com.jwi.groupwaremanager.interfaces.CommonModelBuilder;
-import com.jwi.groupwaremanager.model.holiday.HolidayUserRequest;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -37,27 +35,6 @@ public class HolidayHistory {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "uploadId")
     private HolidayUpload holidayUpload;
-
-//    @Enumerated(EnumType.STRING)
-//    @Column(nullable = false, length = 18)
-//    private ApprovalState approvalState;
-//
-//    @ApiModelProperty(notes = "승인시간 > 결재완료 때만 작동")
-//    private LocalDateTime approvalDate;
-//
-//    @ApiModelProperty(notes = "반려시간 > 반려처리 때만 작동")
-//    private LocalDateTime companionDate;
-
-
-//    public void putApprovalState(ApprovalState approvalState) {
-//        this.approvalState = approvalState;
-//        this.approvalDate = LocalDateTime.now();
-//    }
-//
-//    public void putCompanion() {
-//        this.approvalState = ApprovalState.RETURN_APPROVAL;
-//        this.companionDate = LocalDateTime.now();
-//    }
 
     private HolidayHistory(HolidayHistoryBuilder builder) {
         this.member = builder.member;

@@ -121,7 +121,6 @@ public class AttendanceService {
         LocalDate dateStart = LocalDate.of(LocalDate.now().getYear(), LocalDate.now().getMonthValue(), 1);
 
         Calendar cal = Calendar.getInstance();
-//        cal.set(LocalDate.now().getYear(), LocalDate.now().getMonthValue(), 0);
 
         int maxDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
         LocalDate dateEnd = LocalDate.of(LocalDate.now().getYear(), LocalDate.now().getMonthValue(), maxDay);
