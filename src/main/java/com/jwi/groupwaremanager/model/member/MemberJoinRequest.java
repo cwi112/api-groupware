@@ -57,4 +57,5 @@ public class MemberJoinRequest {
     @NotNull
     @ApiModelProperty(value = "입사일", required = true)
     private LocalDate dateIn;
+
 }

@@ -60,16 +60,20 @@ public class HolidayUpload {
     @Column(nullable = false)
     private LocalDateTime dateUpdate;
 
+    private Boolean isEnable;
+
     public void putApprovalState() {
         this.approvalState = ApprovalState.COMPLETED_APPROVAL;
         this.approvalDate = LocalDateTime.now();
         this.dateUpdate = LocalDateTime.now();
+        this.isEnable = true;
     }
 
     public void putCompanion() {
         this.approvalState = ApprovalState.RETURN_APPROVAL;
         this.companionDate = LocalDateTime.now();
         this.dateUpdate = LocalDateTime.now();
+        this.isEnable = false;
     }
 
     public void putHolidayUpload(PutHolidayUploadRequest request) {

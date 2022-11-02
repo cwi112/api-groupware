@@ -39,43 +39,43 @@ public class NoticeController {
         return ResponseService.getListResult(noticeService.getNoticeDetail(), true);
     }
 
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "noticeId", value = "공지사항 구분번호", required = true)
-    })
-    @ApiOperation(value = "공지사항 수정")
-    @PutMapping("/notice/{noticeId}")
-    public CommonResult putNotice(@PathVariable long noticeId, @RequestBody @Valid PutNoticeRequest request) {
-        noticeService.putNotice(noticeId, request);
-        return ResponseService.getSuccessResult();
-    }
+//    @ApiImplicitParams({
+//            @ApiImplicitParam(name = "noticeId", value = "공지사항 구분번호", required = true)
+//    })
+//    @ApiOperation(value = "공지사항 수정")
+//    @PutMapping("/notice/{noticeId}")
+//    public CommonResult putNotice(@PathVariable long noticeId, @RequestBody @Valid PutNoticeRequest request) {
+//        noticeService.putNotice(noticeId, request);
+//        return ResponseService.getSuccessResult();
+//    }
 
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "noticeId", value = "공지사항 구분번호", required = true)
-    })
-    @ApiOperation(value = "게시일자 수정")
-    @PutMapping("/notice-date/{noticeId}")
-    public CommonResult putNoticeDate(@PathVariable long noticeId, @RequestBody @Valid PutNoticeDateRequest request) {
-        noticeService.putNoticeDate(noticeId, request);
-        return ResponseService.getSuccessResult();
-    }
+//    @ApiImplicitParams({
+//            @ApiImplicitParam(name = "noticeId", value = "공지사항 구분번호", required = true)
+//    })
+//    @ApiOperation(value = "게시일자 수정")
+//    @PutMapping("/notice-date/{noticeId}")
+//    public CommonResult putNoticeDate(@PathVariable long noticeId, @RequestBody @Valid PutNoticeDateRequest request) {
+//        noticeService.putNoticeDate(noticeId, request);
+//        return ResponseService.getSuccessResult();
+//    }
 
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "noticeId", value = "공지사항 구분번호", required = true)
-    })
-    @ApiOperation(value = "공개여부 수정")
-    @PutMapping("/notice-status/{noticeId}")
-    public CommonResult putNoticeStatus(@PathVariable long noticeId, @RequestBody @Valid PutNoticeStatus putNoticeStatus) {
-        noticeService.putNoticeStatus(noticeId, putNoticeStatus);
-        return ResponseService.getSuccessResult();
-    }
+//    @ApiImplicitParams({
+//            @ApiImplicitParam(name = "noticeId", value = "공지사항 구분번호", required = true)
+//    })
+//    @ApiOperation(value = "공개여부 수정")
+//    @PutMapping("/notice-status/{noticeId}")
+//    public CommonResult putNoticeStatus(@PathVariable long noticeId, @RequestBody @Valid PutNoticeStatus putNoticeStatus) {
+//        noticeService.putNoticeStatus(noticeId, putNoticeStatus);
+//        return ResponseService.getSuccessResult();
+//    }
 
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "noticeId", value = "공지사항 구분번호", required = true)
-    })
-    @ApiOperation(value = "공지사항 삭제")
-    @DeleteMapping("/del/{noticeId}")
-    public CommonResult delNotice(@PathVariable long noticeId) {
-        noticeService.delNotice(noticeId);
-        return ResponseService.getSuccessResult();
-    }
+//    @ApiImplicitParams({
+//            @ApiImplicitParam(name = "noticeId", value = "공지사항 구분번호", required = true)
+//    })
+//    @ApiOperation(value = "공지사항 삭제")
+//    @DeleteMapping("/del/{noticeId}")
+//    public CommonResult delNotice(@PathVariable long noticeId) {
+//        noticeService.delNotice(noticeId);
+//        return ResponseService.getSuccessResult();
+//    }
 }

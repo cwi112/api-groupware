@@ -14,7 +14,7 @@ public class MemberLoginRequest {
     @NotNull
     @Length(min = 5, max = 20)
     @ApiModelProperty(notes = "아이디", required = true)
-    private String userName;
+    private String username;
 
     @NotNull
     @Length(min = 8, max = 20)

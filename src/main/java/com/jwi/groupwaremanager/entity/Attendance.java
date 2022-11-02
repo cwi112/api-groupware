@@ -2,14 +2,12 @@ package com.jwi.groupwaremanager.entity;
 
 import com.jwi.groupwaremanager.enums.attendance.AttendanceType;
 import com.jwi.groupwaremanager.interfaces.CommonModelBuilder;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Entity
@@ -20,85 +18,54 @@ public class Attendance {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ApiModelProperty(value = "직원 등록번호", required = true)
+    // 출근회원
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "memberId")
+    @JoinColumn(name = "memberId", nullable = false)
     private Member member;
 
-    @ApiModelProperty(value = "근태상태")
+    // 출근 기준일
+    @Column(nullable = false)
+    private LocalDate dateWork;
+
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 16)
+    @Column(nullable = false, length = 15)
     private AttendanceType attendanceType;
 
-    @ApiModelProperty(value = "출근시간")
     @Column(nullable = false)
-    private LocalTime attendanceTime;
+    private LocalTime timeStart;
 
-    @ApiModelProperty(value = "기준일")
-    @Column(nullable = false)
-    private LocalDate dateCriteria;
+    private LocalTime timeEarlyLeave;
 
-    @ApiModelProperty(value = "퇴근시간")
-    private LocalTime leaveTime;
+    private LocalTime timeLeave;
 
-    @ApiModelProperty(value = "조퇴시간")
-    private LocalTime earlyLeaveTime;
-
-    @Column(nullable = false)
-    private LocalDateTime dateUpdate;
-
-    public void putAttendanceType(AttendanceType attendanceType) {
+    public void putState(AttendanceType attendanceType) {
         this.attendanceType = attendanceType;
 
         switch (attendanceType) {
-            case EARLY_LEAVE_WORK -> this.earlyLeaveTime = LocalTime.now();
-            case LEAVE_WORK -> this.leaveTime = LocalTime.now();
+            case EARLY_LEAVE_WORK -> this.timeEarlyLeave = LocalTime.now();
+            case LEAVE_WORK -> this.timeLeave = LocalTime.now();
         }
-        this.dateUpdate = LocalDateTime.now();
     }
 
-    private Attendance(AttendanceBuilder builder) {
+    private Attendance(AttendanceTestBuilder builder) {
         this.member = builder.member;
+        this.dateWork = builder.dateWork;
         this.attendanceType = builder.attendanceType;
-        this.attendanceTime = builder.attendanceTime;
-        this.dateCriteria = builder.dateCriteria;
-        this.dateUpdate = builder.dateUpdate;
+        this.timeStart = builder.timeStart;
     }
-    // 출근버튼을 누르게 될 경우 로직
-    public static class AttendanceBuilder implements CommonModelBuilder<Attendance> {
 
+    public static class AttendanceTestBuilder implements CommonModelBuilder<Attendance> {
         private final Member member;
+        private final LocalDate dateWork;
         private final AttendanceType attendanceType;
-        private final LocalTime attendanceTime;
-        private final LocalDate dateCriteria;
+        private final LocalTime timeStart;
 
-        private final LocalDateTime dateUpdate;
-
-        public AttendanceBuilder(Member member) {
+        // 다른 것들은 조작이 되면 안 되기에 memberId만 받고 나머지는 javaTime 및 기본값 지정
+        public AttendanceTestBuilder(Member member) {
             this.member = member;
+            this.dateWork = LocalDate.now();
             this.attendanceType = AttendanceType.ATTENDANCE;
-            this.attendanceTime = LocalTime.now();
-            this.dateCriteria = LocalDate.now();
-            this.dateUpdate = LocalDateTime.now();
-        }
-
-        @Override
-        public Attendance build() {
-            return new Attendance(this);
-        }
-    }
-
-    private Attendance(AttendanceNoneValueBuilder builder) {
-        this.attendanceType = builder.attendanceType;
-    }
-
-    // 상태없음을 구현하기 위한 빌더
-    public static class AttendanceNoneValueBuilder implements CommonModelBuilder<Attendance> {
-
-        private final AttendanceType attendanceType;
-
-        public AttendanceNoneValueBuilder() {
-            this.attendanceType = AttendanceType.NONE;
+            this.timeStart = LocalTime.now();
         }
 
         @Override

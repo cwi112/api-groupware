@@ -1,7 +1,6 @@
 package com.jwi.groupwaremanager.model.attendance;
 
 import com.jwi.groupwaremanager.entity.Attendance;
-import com.jwi.groupwaremanager.enums.attendance.AttendanceType;
 import com.jwi.groupwaremanager.interfaces.CommonModelBuilder;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AccessLevel;

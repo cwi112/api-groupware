@@ -35,7 +35,7 @@ public class HolidayUploadItem {
     private LocalDateTime approvalDate;
 
     @ApiModelProperty(notes = "반려시간 > 반려처리 때만 작동")
-    private LocalDateTime companionDate;
+    private String companionDate;
 
     private HolidayUploadItem(HolidayUploadItemBuilder builder) {
         this.uploadId = builder.uploadId;
@@ -63,7 +63,7 @@ public class HolidayUploadItem {
         private final String useHoliday;
         private final String approvalState;
         private final LocalDateTime approvalDate;
-        private final LocalDateTime companionDate;
+        private final String companionDate;
 
         public HolidayUploadItemBuilder(HolidayUpload holidayUpload) {
             this.uploadId = holidayUpload.getId();
@@ -76,7 +76,7 @@ public class HolidayUploadItem {
             this.useHoliday = holidayUpload.getUseHoliday() + "일";
             this.approvalState = holidayUpload.getApprovalState().getName();
             this.approvalDate = holidayUpload.getApprovalDate();
-            this.companionDate = holidayUpload.getCompanionDate();
+            this.companionDate = holidayUpload.getCompanionDate() == null ? "-" : holidayUpload.getCompanionDate().toString();
         }
 
         @Override

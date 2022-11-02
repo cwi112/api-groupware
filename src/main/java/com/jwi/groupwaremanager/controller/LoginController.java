@@ -1,18 +1,15 @@
 package com.jwi.groupwaremanager.controller;
 
 import com.jwi.groupwaremanager.model.common.SingleResult;
+import com.jwi.groupwaremanager.model.login.ManagerLoginRequest;
 import com.jwi.groupwaremanager.model.login.MemberLoginRequest;
-import com.jwi.groupwaremanager.model.login.MemberLoginResponse;
+import com.jwi.groupwaremanager.model.login.LoginResponse;
 import com.jwi.groupwaremanager.service.LoginService;
-import com.jwi.groupwaremanager.service.MemberService;
 import com.jwi.groupwaremanager.service.ResponseService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 
@@ -24,14 +21,19 @@ public class LoginController {
     private final LoginService loginService;
 
     @ApiOperation(value = "관리자 로그인")
-    @PostMapping("/account-manager")
-    public SingleResult<MemberLoginResponse> doLoginManager(@RequestBody @Valid MemberLoginRequest request) {
+    @PostMapping("/manager")
+    public SingleResult<LoginResponse> doLoginManager(@RequestBody @Valid ManagerLoginRequest request) {
         return ResponseService.getSingleResult(loginService.doLoginManager(request));
     }
 
     @ApiOperation(value = "직원 로그인")
-    @PostMapping("/account-user")
-    public SingleResult<MemberLoginResponse> doLoginUser(@RequestBody @Valid MemberLoginRequest request) {
+    @PostMapping("/user")
+    public SingleResult<LoginResponse> doLoginUser(@RequestBody @Valid MemberLoginRequest request) {
         return ResponseService.getSingleResult(loginService.doLoginUser(request));
+    }
+    @ApiOperation(value = "로그인 정보값 받아오기")
+    @GetMapping("/login-info/{memberId}")
+    public SingleResult<LoginResponse> getLoginInfo(@PathVariable long memberId) {
+        return ResponseService.getSingleResult(loginService.getLoginInfo(memberId));
     }
 }

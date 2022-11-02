@@ -1,4 +1,4 @@
-package com.jwi.groupwaremanager.advice;
+package com.jwi.groupwaremanager.configure.advice;
 
 import com.jwi.groupwaremanager.enums.ResultCode;
 import com.jwi.groupwaremanager.exception.*;
@@ -113,5 +113,17 @@ public class ExceptionAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     protected CommonResult defaultException(HttpServletRequest request, CNoAttendanceRecordException e) {
         return ResponseService.getFailResult(ResultCode.NO_ATTENDANCE_RECORD);
+    }
+
+    @ExceptionHandler(COverlapUsernameException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    protected CommonResult defaultException(HttpServletRequest request, COverlapUsernameException e) {
+        return ResponseService.getFailResult(ResultCode.OVERLAP_USERNAME);
+    }
+
+    @ExceptionHandler(CDoNotPinPasswordException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    protected CommonResult defaultException(HttpServletRequest request, CDoNotPinPasswordException e) {
+        return ResponseService.getFailResult(ResultCode.DO_NOT_PIN_PASSWORD);
     }
 }

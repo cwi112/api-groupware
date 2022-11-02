@@ -7,6 +7,7 @@ import com.jwi.groupwaremanager.entity.Member;
 import com.jwi.groupwaremanager.enums.holiday.ApprovalState;
 import com.jwi.groupwaremanager.exception.*;
 import com.jwi.groupwaremanager.model.common.ListResult;
+import com.jwi.groupwaremanager.model.holiday.HolidaySimpleList;
 import com.jwi.groupwaremanager.model.holiday.HolidayUploadItem;
 import com.jwi.groupwaremanager.model.holiday.HolidayUserRequest;
 import com.jwi.groupwaremanager.repository.HolidayCountRepository;
@@ -35,6 +36,21 @@ public class HolidayService {
         holidayCountRepository.save(holidayCount);
     }
 
+    /**
+     *
+     * @return
+     */
+    public ListResult<HolidaySimpleList> getUploadSimpleList() {
+        List<HolidayUpload> holidayUploads = holidayUploadRepository.findAll();
+        List<HolidaySimpleList> result = new LinkedList<>();
+
+        holidayUploads.forEach(holidayUpload -> {
+            HolidaySimpleList holidaySimpleList = new HolidaySimpleList.HolidaySimpleListBuilder(holidayUpload).build();
+            result.add(holidaySimpleList);
+        });
+        return ListConvertService.settingResult(result);
+    }
+
     // 직원 자신이 올린 휴가리스트를 보고 싶을 때
     public HolidayUploadItem getUserUpload(long memberId) {
         HolidayUpload holidayUpload = holidayUploadRepository.findById(memberId).orElseThrow(CMissingDataException::new);
@@ -43,14 +59,9 @@ public class HolidayService {
     }
 
     // 관리자가 전직원 휴가 신청 리스트를 볼 때
-    public ListResult<HolidayUploadItem> getUserUploads() {
-        List<HolidayUpload> holidayUploads = holidayUploadRepository.findAll();
-        List<HolidayUploadItem> result = new LinkedList<>();
-        holidayUploads.forEach(holidayUpload -> {
-            HolidayUploadItem holidayUploadItem = new HolidayUploadItem.HolidayUploadItemBuilder(holidayUpload).build();
-            result.add(holidayUploadItem);
-        });
-        return ListConvertService.settingResult(result);
+    public HolidayUploadItem getUserUploads(long memberId) {
+        HolidayUpload holidayUpload = holidayUploadRepository.findById(memberId).orElseThrow(CMissingDataException::new);
+        return new HolidayUploadItem.HolidayUploadItemBuilder(holidayUpload).build();
     }
 
     // 관리자가 날짜별로 휴가 신청 리스트를 볼 때
@@ -148,5 +159,26 @@ public class HolidayService {
         return holidayUploadRepository.findById(uploadId).orElseThrow(CMissingDataException::new);
     }
 
+    public void putHolidayState(Member member, boolean isEnable, HolidayUpload holidayUpload) {
+        Optional<HolidayUpload> findHolidayUpload = holidayUploadRepository.findByIdAndMember_Id(holidayUpload.getId(), member.getId());
+        //HolidayUpload findUpload = holidayUploadRepository.findById(uploadId).orElseThrow(CMissingDataException::new);
+        HolidayCount holidayCount = holidayCountRepository.findById(member.getId()).orElseThrow(CMissingDataException::new);
+        HolidayUpload holidayUploadId = holidayUploadRepository.findById(holidayUpload.getId()).orElseThrow(CDoNotPasswordException::new);
+
+        if (isEnable) {
+            holidayCount.plusCountUse(holidayUpload.getUseHoliday());
+            holidayUpload.putApprovalState();
+            holidayUploadRepository.save(holidayUploadId);
+            holidayCountRepository.save(holidayCount);
+
+
+            HolidayHistory holidayHistory = new HolidayHistory.HolidayHistoryUploadBuilder(member, holidayUpload).build();
+            holidayHistoryRepository.save(holidayHistory);
+        } else {
+            HolidayUpload holidayUploads = findHolidayUpload.get();
+            holidayUploads.putCompanion();
+            holidayUploadRepository.save(holidayUploads);
+        }
+    }
 
 }

@@ -36,36 +36,39 @@ public class MemberController {
 
     @ApiOperation(value = "부서별 조회")
     @GetMapping("/search-department")
-    public ListResult<MemberManagerItem> getMemberDepartment(String department) {
+    public ListResult<MemberManagerItemDetail> getMemberDepartment(String department) {
         return ResponseService.getListResult(memberService.getMemberDepartment(department), true);
     }
 
     @ApiOperation(value = "직급별 조회")
     @GetMapping("/search-position")
-    public ListResult<MemberManagerItem> getMemberPosition(Position position) {
+    public ListResult<MemberManagerItemDetail> getMemberPosition(Position position) {
         return ResponseService.getListResult(memberService.getMemberPosition(position), true);
     }
 
     @ApiOperation(value = "이름 조회")
     @GetMapping("/search-name")
-    public ListResult<MemberManagerItem> getMemberName(String name) {
+    public ListResult<MemberManagerItemDetail> getMemberName(String name) {
         return ResponseService.getListResult(memberService.getMembersName(name), true);
     }
+
+    //@ApiImplicitParams({
+    //        @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    //})
+    //@ApiOperation(value = "아이디 조회")
+   // @GetMapping("/search-id/{memberId}")
+    //public SingleResult<MemberManagerItemDetail> getMember(@PathVariable long memberId) {
+   //     return ResponseService.getSingleResult(memberService.getMember(memberId));
+   // }
+
 
     @ApiImplicitParams({
             @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
     })
-    @ApiOperation(value = "아이디 조회")
-    @GetMapping("/search-id/{memberId}")
-    public SingleResult<MemberManagerItem> getMember(@PathVariable long memberId) {
-        return ResponseService.getSingleResult(memberService.getMember(memberId));
-    }
-
-
-    @ApiOperation(value = "전체 직원 리스트 조회")
-    @GetMapping("/all")
-    public ListResult<MemberManagerItem> getMembers() {
-        return ResponseService.getListResult(memberService.getMembers(), true);
+    @ApiOperation(value = "단수 직원 리스트 조회")
+    @GetMapping("/detail/{memberId}")
+    public SingleResult<MemberManagerItemDetail> getMembersDetail(@PathVariable long memberId) {
+        return ResponseService.getSingleResult(memberService.getMemberDetail(memberId));
     }
 
     @ApiImplicitParams({
@@ -92,8 +95,8 @@ public class MemberController {
     })
     @ApiOperation(value = "관리자로 권한 변경")
     @PutMapping("/put-admin-true/{memberId}")
-    public CommonResult putIsAdminManager(@PathVariable long memberId) {
-        memberService.putIsAdminManager(memberId);
+    public CommonResult putIsAdminManager(@PathVariable long memberId, @RequestBody @Valid MemberIsAdminRequest request) {
+        memberService.putIsAdminManager(memberId, request);
         return ResponseService.getSuccessResult();
     }
 
@@ -137,5 +140,30 @@ public class MemberController {
     public CommonResult putMemberPosition(@PathVariable long memberId, @RequestBody @Valid PutMemberPositionRequest request) {
         memberService.putMemberPosition(memberId, request);
         return ResponseService.getSuccessResult();
+    }
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "사원 개인정보 수정 (관리자용)")
+    @PutMapping("/personal-info/{memberId}")
+    public CommonResult putMemberPersonal(@PathVariable long memberId, @RequestBody @Valid PutMemberRequest request) {
+        memberService.putMember(memberId, request);
+        return ResponseService.getSuccessResult();
+    }
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "사원 인사정보 수정 (관리자용)")
+    @PutMapping("/company-info/{memberId}")
+    public CommonResult putMemberCompany(@PathVariable long memberId, @RequestBody @Valid PutMemberCompanyInfoRequest request) {
+        memberService.putMemberCompanyInfo(memberId, request);
+        return ResponseService.getSuccessResult();
+    }
+
+    @ApiOperation(value = "사원 일부정보 리스트")
+    @GetMapping("/members/all")
+    public ListResult<MemberManageItem> getMembers() {
+        return ResponseService.getListResult(memberService.getMembers(), true);
     }
 }

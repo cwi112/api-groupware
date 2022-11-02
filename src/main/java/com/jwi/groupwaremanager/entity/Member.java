@@ -67,6 +67,19 @@ public class Member {
     @Column(nullable = false)
     private LocalDateTime dateUpdate;
 
+    private LocalDateTime loginTime;
+
+    private Integer managerPin;
+
+    public void putMemberCompanyInfo(PutMemberCompanyInfoRequest request) {
+        this.department = request.getDepartment();
+        this.position = request.getPosition();
+    }
+
+    public void putLoginTime() {
+        this.loginTime = LocalDateTime.now();
+    }
+
     public void putPosition(PutMemberPositionRequest request) {
         this. position = request.position;
     }
@@ -83,8 +96,9 @@ public class Member {
     }
 
     // 권한(관리자) 수정
-    public void putIsAdminManager() {
+    public void putIsAdminManager(MemberIsAdminRequest request) {
         this.isAdmin = true;
+        this.managerPin = request.getManagerPin();
         this.dateUpdate = LocalDateTime.now();
     }
 
@@ -105,8 +119,8 @@ public class Member {
         this.name = request.getName();
         this.phone = request.getPhone();
         this.address = request.getAddress();
-        this.department = request.getDepartment();
-        this.position = request.getPosition();
+//        this.department = request.getDepartment();
+//        this.position = request.getPosition();
         this.dateUpdate = LocalDateTime.now();
     }
 
@@ -156,7 +170,6 @@ public class Member {
             this.isEnable = true;
             this.dateCreate = LocalDateTime.now();
             this.dateUpdate = LocalDateTime.now();
-
         }
 
         @Override

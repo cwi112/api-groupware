@@ -29,14 +29,14 @@ public class PutMemberRequest {
     @ApiModelProperty(value = "주소", required = true)
     private String address;
 
-    @NotNull
-    @Length(min = 3, max = 10)
-    @ApiModelProperty(value = "부서", required = true)
-    private String department;
-
-    @NotNull
-    @Enumerated(EnumType.STRING)
-    @ApiModelProperty(value = "직급", required = true)
-    private Position position;
+//    @NotNull
+//    @Length(min = 3, max = 10)
+//    @ApiModelProperty(value = "부서", required = true)
+//    private String department;
+//
+//    @NotNull
+//    @Enumerated(EnumType.STRING)
+//    @ApiModelProperty(value = "직급", required = true)
+//    private Position position;
 
 }

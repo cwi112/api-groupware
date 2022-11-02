@@ -23,7 +23,11 @@ public enum ResultCode {
     RESIGN_COMPANY(-30002, "퇴사한 사원입니다. 관리자에게 문의바랍니다."),
     CHECK_HOLIDAY(-40000, "보유 연차개수를 확인해주세요."),
     ALREADY_RETURN_APPROVAL(-40001, "이미 반려 처리된 결재입니다."),
-    NO_ATTENDANCE_RECORD(-40002, "금일 근태기록이 없습니다.")
+    NO_ATTENDANCE_RECORD(-40002, "금일 근태기록이 없습니다."),
+
+    OVERLAP_USERNAME(-10, "중복되는 아이디입니다."),
+
+    DO_NOT_PIN_PASSWORD(-11, "PIN번호가 일치하지 않습니다.")
     ;
 
     private final Integer code;

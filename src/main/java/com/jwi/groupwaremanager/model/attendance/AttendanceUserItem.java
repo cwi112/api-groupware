@@ -13,7 +13,7 @@ import java.time.LocalTime;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AttendanceUserItem {
     @ApiModelProperty(value = "출근시간")
-    private LocalTime attendanceTime;
+    private LocalTime dateAttendance;
 
     @ApiModelProperty(value = "퇴근시간")
     private LocalTime leaveTime;
@@ -22,21 +22,21 @@ public class AttendanceUserItem {
     private LocalTime earlyLeaveTime;
 
     private AttendanceUserItem(AttendanceUserItemBuilder builder) {
-        this.attendanceTime = builder.attendanceTime;
+        this.dateAttendance = builder.dateAttendance;
         this.leaveTime = builder.leaveTime;
         this.earlyLeaveTime = builder.earlyLeaveTime;
     }
 
     public static class AttendanceUserItemBuilder implements CommonModelBuilder<AttendanceUserItem> {
 
-        private final LocalTime attendanceTime;
+        private final LocalTime dateAttendance;
         private final LocalTime leaveTime;
         private final LocalTime earlyLeaveTime;
 
         public AttendanceUserItemBuilder(Attendance attendance) {
-            this.attendanceTime = attendance.getAttendanceTime();
-            this.leaveTime = attendance.getLeaveTime();
-            this.earlyLeaveTime = attendance.getEarlyLeaveTime();
+            this.dateAttendance = attendance.getTimeStart();
+            this.leaveTime = attendance.getTimeLeave();
+            this.earlyLeaveTime = attendance.getTimeEarlyLeave();
         }
 
         @Override

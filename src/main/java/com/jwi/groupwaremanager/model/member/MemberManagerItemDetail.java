@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class MemberManagerItem {
+public class MemberManagerItemDetail {
     @ApiModelProperty(notes = "직원 등록번호")
     private Long id;
 
@@ -58,7 +58,7 @@ public class MemberManagerItem {
     @ApiModelProperty(notes = "수정일자")
     private LocalDateTime dateUpdate;
 
-    private MemberManagerItem(MemberManagerItemBuilder builder) {
+    private MemberManagerItemDetail(MemberManagerItemBuilder builder) {
         this.id = builder.id;
         this.username = builder.username;
         this.password = builder.password;
@@ -76,7 +76,7 @@ public class MemberManagerItem {
         this.dateUpdate = builder.dateUpdate;
     }
 
-    public static class MemberManagerItemBuilder implements CommonModelBuilder<MemberManagerItem> {
+    public static class MemberManagerItemBuilder implements CommonModelBuilder<MemberManagerItemDetail> {
 
         private final Long id;
         private final String username;
@@ -113,8 +113,8 @@ public class MemberManagerItem {
         }
 
         @Override
-        public MemberManagerItem build() {
-            return new MemberManagerItem(this);
+        public MemberManagerItemDetail build() {
+            return new MemberManagerItemDetail(this);
         }
     }
 }
