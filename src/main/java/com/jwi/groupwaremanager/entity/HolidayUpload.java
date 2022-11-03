@@ -59,7 +59,7 @@ public class HolidayUpload {
 
     @Column(nullable = false)
     private LocalDateTime dateUpdate;
-
+    @ApiModelProperty(notes = "관리자 승인여부, true 면 승인, false 면 반려 ")
     private Boolean isEnable;
 
     public void putApprovalState() {

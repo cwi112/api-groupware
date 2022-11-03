@@ -89,6 +89,53 @@ public class HolidayService {
         return ListConvertService.settingResult(result);
     }
 
+    /**
+     * 휴가 승인 및 반려 처리
+     * @param holidayUpload
+     * @param isEnable
+     */
+    public void putHolidayState(HolidayUpload holidayUpload, boolean isEnable) {
+        HolidayUpload holidayUploadId = holidayUploadRepository.findById(holidayUpload.getId()).orElseThrow(CMissingDataException::new);
+
+        if (holidayUpload.getApprovalState().equals(ApprovalState.COMPLETED_APPROVAL)) throw new CNoSameDataException();
+        if (holidayUpload.getApprovalState().equals(ApprovalState.RETURN_APPROVAL)) throw new CDoNotPasswordException();
+
+        if (isEnable) holidayUpload.putApprovalState();
+        else holidayUpload.putCompanion();
+        holidayUploadRepository.save(holidayUploadId);
+
+        HolidayCount holidayCount = holidayCountRepository.findById(holidayUpload.getMember().getId()).orElseThrow(CMissingDataException::new);
+        if (isEnable) holidayCount.plusCountUse(holidayUpload.getUseHoliday());
+        holidayCountRepository.save(holidayCount);
+    }
+
+    // 관리자 반려결재 구)
+    public void putCompanion(long uploadId, Member member) {
+        Optional<HolidayUpload> findHolidayUpload = holidayUploadRepository.findByIdAndMember_Id(uploadId, member.getId());
+
+        if (findHolidayUpload.get().getApprovalState().equals(ApprovalState.RETURN_APPROVAL)) throw new CAlreadyReturnApprovalException();
+
+        HolidayUpload holidayUpload = findHolidayUpload.get();
+        holidayUpload.putCompanion();
+        holidayUploadRepository.save(holidayUpload);
+    }
+
+    // 관리자가 휴가를 승인 처리할 때 구)
+    public void putUserHolidayCompleted(Member member, HolidayUpload holidayUpload) {
+        HolidayCount holidayCount = holidayCountRepository.findById(member.getId()).orElseThrow(CMissingDataException::new);
+        HolidayUpload holidayUploadId = holidayUploadRepository.findById(holidayUpload.getId()).orElseThrow(CDoNotPasswordException::new);
+
+        // 승인 완료가 되면 해당 일수만큼 차감되게
+
+        holidayCount.plusCountUse(holidayUpload.getUseHoliday());
+        holidayUpload.putApprovalState();
+        holidayUploadRepository.save(holidayUploadId);
+        holidayCountRepository.save(holidayCount);
+
+
+        HolidayHistory holidayHistory = new HolidayHistory.HolidayHistoryUploadBuilder(member, holidayUpload).build();
+        holidayHistoryRepository.save(holidayHistory);
+    }
 
     // 연차 생성 및 차감
     public void putHolidayCount(Member member, boolean isGive, float increaseOrDecreaseValue) {
@@ -100,16 +147,6 @@ public class HolidayService {
 
         HolidayHistory holidayHistory = new HolidayHistory.HolidayHistoryBuilder(member, isGive, increaseOrDecreaseValue).build();
         holidayHistoryRepository.save(holidayHistory);
-    }
-    // 관리자 반려결재
-    public void putCompanion(long uploadId, Member member) {
-        Optional<HolidayUpload> findHolidayUpload = holidayUploadRepository.findByIdAndMember_Id(uploadId, member.getId());
-
-        if (findHolidayUpload.get().getApprovalState().equals(ApprovalState.RETURN_APPROVAL)) throw new CAlreadyReturnApprovalException();
-
-        HolidayUpload holidayUpload = findHolidayUpload.get();
-        holidayUpload.putCompanion();
-        holidayUploadRepository.save(holidayUpload);
     }
 
     // ------사용자가 휴가 결재 신청할 때
@@ -137,48 +174,9 @@ public class HolidayService {
         return ListConvertService.settingResult(result);
     }
 
-    // 관리자가 휴가를 승인 처리할 때
-    public void putUserHolidayCompleted(Member member, HolidayUpload holidayUpload) {
-        HolidayCount holidayCount = holidayCountRepository.findById(member.getId()).orElseThrow(CMissingDataException::new);
-        HolidayUpload holidayUploadId = holidayUploadRepository.findById(holidayUpload.getId()).orElseThrow(CDoNotPasswordException::new);
-
-        // 승인 완료가 되면 해당 일수만큼 차감되게
-
-        holidayCount.plusCountUse(holidayUpload.getUseHoliday());
-        holidayUpload.putApprovalState();
-        holidayUploadRepository.save(holidayUploadId);
-        holidayCountRepository.save(holidayCount);
-
-
-        HolidayHistory holidayHistory = new HolidayHistory.HolidayHistoryUploadBuilder(member, holidayUpload).build();
-        holidayHistoryRepository.save(holidayHistory);
-    }
 
     // 해당 엔티티 시퀀스를 반환해주는 메소드
     public HolidayUpload getUploadId(long uploadId) {
         return holidayUploadRepository.findById(uploadId).orElseThrow(CMissingDataException::new);
     }
-
-    public void putHolidayState(Member member, boolean isEnable, HolidayUpload holidayUpload) {
-        Optional<HolidayUpload> findHolidayUpload = holidayUploadRepository.findByIdAndMember_Id(holidayUpload.getId(), member.getId());
-        //HolidayUpload findUpload = holidayUploadRepository.findById(uploadId).orElseThrow(CMissingDataException::new);
-        HolidayCount holidayCount = holidayCountRepository.findById(member.getId()).orElseThrow(CMissingDataException::new);
-        HolidayUpload holidayUploadId = holidayUploadRepository.findById(holidayUpload.getId()).orElseThrow(CDoNotPasswordException::new);
-
-        if (isEnable) {
-            holidayCount.plusCountUse(holidayUpload.getUseHoliday());
-            holidayUpload.putApprovalState();
-            holidayUploadRepository.save(holidayUploadId);
-            holidayCountRepository.save(holidayCount);
-
-
-            HolidayHistory holidayHistory = new HolidayHistory.HolidayHistoryUploadBuilder(member, holidayUpload).build();
-            holidayHistoryRepository.save(holidayHistory);
-        } else {
-            HolidayUpload holidayUploads = findHolidayUpload.get();
-            holidayUploads.putCompanion();
-            holidayUploadRepository.save(holidayUploads);
-        }
-    }
-
 }

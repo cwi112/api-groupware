@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class HolidayUploadItem {
+    private Long memberId;
     @ApiModelProperty(notes = "결재 등록번호")
     private Long uploadId;
     @ApiModelProperty(notes = "직원명 + 부서명")
@@ -38,6 +39,7 @@ public class HolidayUploadItem {
     private String companionDate;
 
     private HolidayUploadItem(HolidayUploadItemBuilder builder) {
+        this.memberId = builder.memberId;
         this.uploadId = builder.uploadId;
         this.memberFullName = builder.memberFullName;
         this.title = builder.title;
@@ -52,7 +54,7 @@ public class HolidayUploadItem {
     }
 
     public static class HolidayUploadItemBuilder implements CommonModelBuilder<HolidayUploadItem> {
-
+        private final Long memberId;
         private final Long uploadId;
         private final String memberFullName;
         private final String title;
@@ -66,6 +68,7 @@ public class HolidayUploadItem {
         private final String companionDate;
 
         public HolidayUploadItemBuilder(HolidayUpload holidayUpload) {
+            this.memberId = holidayUpload.getMember().getId();
             this.uploadId = holidayUpload.getId();
             this.memberFullName = holidayUpload.getMember().getName() + " [" + holidayUpload.getMember().getDepartment() + "]";
             this.title = holidayUpload.getTitle();

@@ -122,27 +122,13 @@ public class HolidayController {
     }
 
     @ApiImplicitParams({
-            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true),
-            @ApiImplicitParam(name = "uploadId", value = "휴가 등록번호", required = true)
-    })
-    @ApiOperation(value = "반려 처리")
-    @PutMapping("upload/{uploadId}/companion/{memberId}")
-    public CommonResult putCompanion(@PathVariable long uploadId, @PathVariable long memberId) {
-        Member member = memberService.getMemberId(memberId);
-        holidayService.putCompanion(uploadId, member);
-        return ResponseService.getSuccessResult();
-    }
-
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true),
             @ApiImplicitParam(name = "uploadId", value = "휴가 등록번호", required = true)
     })
     @ApiOperation(value = "휴가 결재")
-    @PutMapping("/member/{memberId}/upload/{uploadId}")
-    public CommonResult putHolidayState(@PathVariable long memberId, boolean isEnable, @PathVariable long uploadId) {
-        Member member = memberService.getMemberId(memberId);
+    @PutMapping("upload/{uploadId}")
+    public CommonResult putHolidayState(@PathVariable long uploadId, @RequestParam boolean isEnable) {
         HolidayUpload holidayUpload = holidayService.getUploadId(uploadId);
-        holidayService.putHolidayState(member, isEnable, holidayUpload);
+        holidayService.putHolidayState(holidayUpload, isEnable);
 
         return ResponseService.getSuccessResult();
     }
@@ -156,6 +142,18 @@ public class HolidayController {
 //    @PutMapping("/success/{memberId}")
 //    public CommonResult putApprovalState(@PathVariable long memberId) {
 //        holidayService.putApprovalState(memberId);
+//        return ResponseService.getSuccessResult();
+//    }
+
+//    @ApiImplicitParams({
+//            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true),
+//            @ApiImplicitParam(name = "uploadId", value = "휴가 등록번호", required = true)
+//    })
+//    @ApiOperation(value = "반려 처리")
+//    @PutMapping("/companion/{memberId}/upload/{uploadId}")
+//    public CommonResult putCompanion(@PathVariable long memberId, @PathVariable long uploadId) {
+//        Member member = memberService.getMemberId(memberId);
+//        holidayService.putCompanion(uploadId, member);
 //        return ResponseService.getSuccessResult();
 //    }
 }

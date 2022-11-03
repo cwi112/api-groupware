@@ -25,7 +25,7 @@ public class HolidayHistory {
     @ApiModelProperty(notes = "true 차감, false 추가")
     private Boolean isGive;
 
-    @ApiModelProperty(notes = "증가값")
+    @ApiModelProperty(notes = "증감값")
     @Column(nullable = false)
     private Float increaseOrDecreaseValue;
 

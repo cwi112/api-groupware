@@ -1,6 +1,6 @@
-# 그룹웨어 프로젝트
+# 그룹웨어 API
 ***
-
+![SwaggerList](./images/Celebrity.jpg)
 #### INTRODUCE
 앱용<br> 그룹웨어의 각 기능들을 구현해보았습니다.
 

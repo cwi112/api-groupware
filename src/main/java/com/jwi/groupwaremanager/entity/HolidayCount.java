@@ -6,9 +6,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
+import javax.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -18,9 +16,10 @@ import java.time.LocalDateTime;
 public class HolidayCount {
     @ApiModelProperty(notes = "시퀀스")
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long memberId;
 
-    @ApiModelProperty(notes = "총 할당일")
+    @ApiModelProperty(notes = "총 연차 보유 갯수")
     @Column(nullable = false)
     private Float countTotal;
 
@@ -98,7 +97,7 @@ public class HolidayCount {
             this.countUse = 0f;
             this.haveHoliday = 0f;
             this.dateHolidayCountStart = dateIn;
-            this.dateHolidayCountEnd = dateIn.plusYears(1);
+            this.dateHolidayCountEnd = dateIn.plusYears(1).minusDays(1);
             this.dateCreate = LocalDateTime.now();
             this.dateUpdate = LocalDateTime.now();
         }
