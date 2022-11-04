@@ -19,7 +19,9 @@ public class MemberService {
 
     /**
      * 사용자가 기입한 username 의 값 중복 갯수 확인
-     * 중복된 데이터가 있는 경우, true 반환
+     *
+     * @param username
+     * @return boolean
      */
     private boolean isCount(String username) {
         long dupCount = memberRepository.countByUsername(username);
@@ -28,8 +30,10 @@ public class MemberService {
     }
 
     /**
-     * 위 반환된 결과값(true)과 body로 받은 username이 같을 경우 Exception 처리
-     * 중복이 없는 경우, 빌더를 통하여 DB에 데이터 전달 후 저장
+     * 회원등록 메소드
+     *
+     * @param request
+     * @return Member
      */
     public Member setMemberJoin(MemberJoinRequest request) {
         if (isCount(request.getUsername())) throw new COverlapUsernameException();
@@ -39,9 +43,9 @@ public class MemberService {
     }
 
     /**
-     * 받을 param이 없고, 전체 Member 리스트 출력
-     * Member Entity의 형태로 받은 리스트 데이터를 forEach 반복문을 통해 데이터를 LinkedList 형식으로 재가공
-     * @return result 객체에 추가 후 반환
+     * 사원 리스트에 보여질 정보 조회
+     *
+     * @return ListResult<MemberManageItem> 회원의 일부 데이터
      */
     public ListResult<MemberManageItem> getMembers() {
         List<Member> members = memberRepository.findAll();
@@ -57,12 +61,11 @@ public class MemberService {
     }
 
     /**
-     * @param name 을 받고,
-     * 받은 name 중에 재직중인 직원 값만 추출
-     * 위 조건에 맞지 않은 경우 Exception 처리
-     * 이름은 중복되는 데이터로, List 데이터로 처리한다.
+     * 이름으로 회원의 상세정보 검색
+     *
+     * @param name
+     * @return ListResult<MemberManagerItemDetail> 회원정보의 상세정보 반환
      */
-    // 관리자가 직원 이름 검색
     public ListResult<MemberManagerItemDetail> getMembersName(String name) {
         List<Member> members = memberRepository.findAllByNameAndIsEnableTrue(name);
 
@@ -77,10 +80,11 @@ public class MemberService {
     }
 
     /**
-     * 직원 상세보기 등에 필요한 메소드이다.
-     * member 시퀀스를 Member 형태로 받은 후 데이터가 재가공된 model로 반환
+     * 회원 상세정보 조회(single)
+     *
+     * @param memberId
+     * @return MemberManagerItemDetail 회원정보의 상세정보 반환
      */
-    // 관리자용(단수)
     public MemberManagerItemDetail getMemberDetail(long memberId) {
         Member member = memberRepository.findById(memberId).orElseThrow(CNoInformationException::new);
         return new MemberManagerItemDetail.MemberManagerItemBuilder(member).build();
@@ -89,11 +93,11 @@ public class MemberService {
 
 
     /**
+     * 부서별 회원 상세정보 조회
+     *
      * @param department
-     * 받은 param 값과 일치하는 부서와 유효한 사원 추출 후 입사일 역순으로 정렬
-     * @return 추출한 데이터를 LinkedList 형식으로 나열하여 result 객체에 담아 반환
+     * @return ListResult<MemberManagerItemDetail> 회원정보의 상세 정보 반환
      */
-    //부서별(관리자용) 조회
     public ListResult<MemberManagerItemDetail> getMemberDepartment(String department) {
         List<Member> members = memberRepository.findAllByDepartmentAndIsEnableTrueOrderByDateInDesc(department);
         List<MemberManagerItemDetail> result = new LinkedList<>();
@@ -107,11 +111,11 @@ public class MemberService {
     }
 
     /**
-     * @enum position(직급) 변동성이 적은 필드.
-     * @param position 값을 받아 유효한 사원과 직급이 동일한 데이터만 추출하여 입사일 역순으로 정렬
-     * @return 위에 추출된 데이터를 LinkedList 형식으로 나열 후 result 객체 반환
+     * 직급별 회원 상세정보 조회
+     *
+     * @param position > enum
+     * @return ListResult<MemberManagerItemDetail> 회원정보의 상세 정보 반환
      */
-    //직급별(관리자용) 조회
     public ListResult<MemberManagerItemDetail> getMemberPosition(Position position) {
         List<Member> members = memberRepository.findAllByPositionAndIsEnableTrueOrderByDateInDesc(position);
         List<MemberManagerItemDetail> result = new LinkedList<>();
@@ -124,45 +128,70 @@ public class MemberService {
     }
 
     /**
+     * 직원의 내 정보 불러오기
      *
      * @param memberId
-     * @return
+     * @return MemberUserItem 정보가 반환될 model
      */
-    // 직원용
     public MemberUserItem getMyInfo(long memberId) {
         Member member = memberRepository.findById(memberId).orElseThrow(CMissingDataException::new);
         return new MemberUserItem.MemberUserItemBuilder(member).build();
     }
 
-    // 관리자용 > 직원 정보수정
+    /**.
+     * 직원 정보수정
+     *
+     * @param memberId
+     * @param request
+     */
     public void putMember(long memberId, PutMemberRequest request) {
         Member member = memberRepository.findById(memberId).orElseThrow(CMissingDataException::new);
         member.putMember(request);
         memberRepository.save(member);
     }
 
-    // 겸용 > 비밀번호 수정
+    /**
+     * 비밀번호 수정
+     *
+     * @param memberId
+     * @param request
+     */
     public void putPassword(long memberId, PutMemberPasswordRequest request) {
         Member member = memberRepository.findById(memberId).orElseThrow(CMissingDataException::new);
         member.putPassword(request);
         memberRepository.save(member);
     }
 
-    // 관리자용 > 권한(관리자) 수정
+    /**
+     * 사용권한을 관리자로 수정
+     *
+     * @param memberId
+     * @param request
+     */
     public void putIsAdminManager(long memberId, MemberIsAdminRequest request) {
         Member member = memberRepository.findById(memberId).orElseThrow(CMissingDataException::new);
         member.putIsAdminManager(request);
         memberRepository.save(member);
     }
 
-    // 관리자용 > 권한(직원)수정
+
+    /**
+     * 사용권한을 직원으로 수정
+     *
+     * @param memberId
+     */
     public void putIsAdmin(long memberId) {
         Member member = memberRepository.findById(memberId).orElseThrow(CMissingDataException::new);
         member.putIsAdmin();
         memberRepository.save(member);
     }
 
-    // 관리자용 > 퇴사처리
+    /**
+     * 직원 퇴사처리
+     * 사용자에게는 delete로 보여지고 실제 put
+     *
+     * @param memberId
+     */
     public void putIsEnable(long memberId) {
         Member member = memberRepository.findById(memberId).orElseThrow(CMissingDataException::new);
 
@@ -172,18 +201,34 @@ public class MemberService {
         memberRepository.save(member);
     }
 
-    // 직원용 > 나의 정보 수정
+    /**
+     * 직원의 내 정보 수정
+     *
+     * @param memberId
+     * @param request
+     */
     public void putUserInfo(long memberId, PutMemberUserRequest request) {
         Member member = memberRepository.findById(memberId).orElseThrow(CMissingDataException::new);
         member.putUserInfo(request);
         memberRepository.save(member);
     }
 
+    /**
+     * 다른 controller에서 회원 시퀀스가 필요한 경우
+     *
+     * @param memberId
+     * @return
+     */
     public Member getMemberId(long memberId) {
         return memberRepository.findById(memberId).orElseThrow(CValidNotAccountException::new);
     }
 
-    // 직급 수정 (관리자용)
+    /**
+     * 직급 수정
+     *
+     * @param memberId
+     * @param request
+     */
     public void putMemberPosition (long memberId, PutMemberPositionRequest request) {
         Member member = memberRepository.findById(memberId).orElseThrow(CMissingDataException::new);
 
@@ -194,10 +239,11 @@ public class MemberService {
     }
 
     /**
-     * 직원의 회사 내부정보 수정 메소드
+     * 직원의 회사정보 수정
+     *
      * @param memberId
      * @param request
-     * 유효한 사원이 아닌 경우, 수정의 필요성이 없다고 판단, 퇴사한 직원 Exception 처리
+     * 정보 수정에 필요한 request와 memberId
      */
     public void putMemberCompanyInfo(long memberId, PutMemberCompanyInfoRequest request) {
         Member member = memberRepository.findById(memberId).orElseThrow(CMissingDataException::new);

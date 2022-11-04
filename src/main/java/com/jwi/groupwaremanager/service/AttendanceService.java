@@ -26,7 +26,9 @@ public class AttendanceService {
     private final MemberRepository memberRepository;
 
     /**
-     * 금일 출퇴근 내역 조회
+     * 전 직원 출근정보 가져오기
+     *
+     * @return
      */
     public ListResult<AttendanceListItem> getAttendanceList() {
         LocalDate dateStartTime = LocalDate.of(LocalDate.now().getYear(), LocalDate.now().getMonthValue(), LocalDate.now().getDayOfMonth());
@@ -44,16 +46,12 @@ public class AttendanceService {
     }
 
     /**
-     * 출근리스트를 조회 전 사원 이름 가져오기
+     * 출근, 조퇴, 퇴근 처리 후 상태값 반환
+     *
      * @param member
      * @param attendanceType
      * @return
      */
-//    public ListResult<AttendanceListNameItem> getAttendanceName() {
-//        List<>
-//    }
-
-    // 어떤 회원이 어떤 상태로 바꾸려고 합니다.
     public AttendanceResponse doAttendanceChange(Member member, AttendanceType attendanceType) {
         Optional<Attendance> attendance = attendanceRepository.findByDateWorkAndMemberId(LocalDate.now(), member.getId());
 
@@ -64,6 +62,12 @@ public class AttendanceService {
         return new AttendanceResponse.AttendanceResponseBuilder(attendanceResult).build();
     }
 
+    /**
+     * 현재 상태정보 가져오기
+     *
+     * @param memberId
+     * @return
+     */
     public AttendanceResponse getCurrentStatus(long memberId) {
         Optional<Attendance> attendance = attendanceRepository.findByDateWorkAndMemberId(LocalDate.now(), memberId);
 
@@ -77,6 +81,13 @@ public class AttendanceService {
         return attendanceRepository.save(data);
     }
 
+    /**
+     * 근태 처리 exception 및 근태상태 변경
+     *
+     * @param attendanceTest
+     * @param attendanceType
+     * @return
+     */
     private Attendance putAttendance(Attendance attendanceTest, AttendanceType attendanceType) {
         // 출근 후에는 다시 출근 상태로 변경 불가.
         if (attendanceType.equals(AttendanceType.ATTENDANCE)) throw new CAlreadyAtWorkException();
@@ -89,6 +100,12 @@ public class AttendanceService {
         return attendanceRepository.save(attendanceTest);
     }
 
+    /**
+     * 근태 상세정보 가져오기
+     *
+     * @param memberId
+     * @return
+     */
     public AttendanceDetailItem getAttendanceDetail(long memberId) {
         Attendance attendance = attendanceRepository.findById(memberId).orElseThrow(CMissingDataException::new);
         return new AttendanceDetailItem.AttendanceDetailItemBuilder(attendance).build();

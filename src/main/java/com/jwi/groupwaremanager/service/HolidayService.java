@@ -30,13 +30,19 @@ public class HolidayService {
     private final HolidayUploadRepository holidayUploadRepository;
 
 
-    // ------관리자가 직원 등록 후 휴가 초기값 등록 해줄 때
+    /**
+     * 직원의 연차 초기값 등록
+     *
+     * @param memberId
+     * @param dateIn
+     */
     public void setCount(long memberId, LocalDate dateIn) {
         HolidayCount holidayCount = new HolidayCount.HolidayCountBuilder(memberId, dateIn).build();
         holidayCountRepository.save(holidayCount);
     }
 
     /**
+     * 휴가 신청서 일부 정보 가져오기
      *
      * @return
      */
@@ -51,20 +57,36 @@ public class HolidayService {
         return ListConvertService.settingResult(result);
     }
 
-    // 직원 자신이 올린 휴가리스트를 보고 싶을 때
+    /**
+     * memberId로 휴가 신청서 가져오기
+     *
+     * @param memberId
+     * @return
+     */
     public HolidayUploadItem getUserUpload(long memberId) {
         HolidayUpload holidayUpload = holidayUploadRepository.findById(memberId).orElseThrow(CMissingDataException::new);
 
         return new HolidayUploadItem.HolidayUploadItemBuilder(holidayUpload).build();
     }
 
-    // 관리자가 전직원 휴가 신청 리스트를 볼 때
+    /**
+     * uploadId로 휴가 신청 상세정보 가져오기
+     *
+     * @param uploadId
+     * @return
+     */
     public HolidayUploadItem getUserUploads(long uploadId) {
         HolidayUpload holidayUpload = holidayUploadRepository.findById(uploadId).orElseThrow(CMissingDataException::new);
         return new HolidayUploadItem.HolidayUploadItemBuilder(holidayUpload).build();
     }
 
-    // 관리자가 날짜별로 휴가 신청 리스트를 볼 때
+    /**
+     * 날짜별 휴가 정보 가져오기
+     *
+     * @param dateStart
+     * @param dateEnd
+     * @return
+     */
     public ListResult<HolidayUploadItem> getDateUserUpload(LocalDate dateStart, LocalDate dateEnd) {
         LocalDateTime dateStartTime = LocalDateTime.of(
                 dateStart.getYear(),
@@ -91,6 +113,7 @@ public class HolidayService {
 
     /**
      * 휴가 승인 및 반려 처리
+     *
      * @param holidayUpload
      * @param isEnable
      */
@@ -109,7 +132,12 @@ public class HolidayService {
         holidayCountRepository.save(holidayCount);
     }
 
-    // 관리자 반려결재 구)
+    /**
+     * 휴가 반려처리
+     *
+     * @param uploadId
+     * @param member
+     */
     public void putCompanion(long uploadId, Member member) {
         Optional<HolidayUpload> findHolidayUpload = holidayUploadRepository.findByIdAndMember_Id(uploadId, member.getId());
 
@@ -120,7 +148,12 @@ public class HolidayService {
         holidayUploadRepository.save(holidayUpload);
     }
 
-    // 관리자가 휴가를 승인 처리할 때 구)
+    /**
+     * 휴가 승인처리
+     *
+     * @param member
+     * @param holidayUpload
+     */
     public void putUserHolidayCompleted(Member member, HolidayUpload holidayUpload) {
         HolidayCount holidayCount = holidayCountRepository.findById(member.getId()).orElseThrow(CMissingDataException::new);
         HolidayUpload holidayUploadId = holidayUploadRepository.findById(holidayUpload.getId()).orElseThrow(CDoNotPasswordException::new);
@@ -137,7 +170,13 @@ public class HolidayService {
         holidayHistoryRepository.save(holidayHistory);
     }
 
-    // 연차 생성 및 차감
+    /**
+     * 연차 지급 및 차감하기
+     *
+     * @param member
+     * @param isGive
+     * @param increaseOrDecreaseValue
+     */
     public void putHolidayCount(Member member, boolean isGive, float increaseOrDecreaseValue) {
         HolidayCount holidayCount = holidayCountRepository.findById(member.getId()).orElseThrow(CValidNotAccountException::new);
 
@@ -149,8 +188,13 @@ public class HolidayService {
         holidayHistoryRepository.save(holidayHistory);
     }
 
-    // ------사용자가 휴가 결재 신청할 때
-    // 보유 일 수 보다 신청일 수가 더 많으면 예외처리
+    /**
+     * 휴가 신청하기
+     * 신청일수가 보유일수 보다 많으면 에러처리
+     *
+     * @param member
+     * @param request
+     */
     public void setHolidayUser(Member member, HolidayUserRequest request) {
         HolidayCount holidayCount = holidayCountRepository.findById(member.getId()).orElseThrow(CMissingDataException::new);
 
@@ -160,7 +204,13 @@ public class HolidayService {
         holidayUploadRepository.save(holidayUpload);
     }
 
-    // 사용자가 년도별로 연차 조회할 때
+    /**
+     * 휴가 신청서 년도별 조회
+     *
+     * @param memberId
+     * @param selectYear
+     * @return
+     */
     public ListResult<HolidayUploadItem> getYearUploads(long memberId, int selectYear) {
         LocalDateTime dateStart = LocalDateTime.of(selectYear, 1, 1, 0, 0, 0);
         LocalDateTime dateEnd = LocalDateTime.of(selectYear, 12, 31, 23, 59, 59);
@@ -175,7 +225,12 @@ public class HolidayService {
     }
 
 
-    // 해당 엔티티 시퀀스를 반환해주는 메소드
+    /**
+     * uploadId의 entity 정보 반환
+     *
+     * @param uploadId
+     * @return
+     */
     public HolidayUpload getUploadId(long uploadId) {
         return holidayUploadRepository.findById(uploadId).orElseThrow(CMissingDataException::new);
     }

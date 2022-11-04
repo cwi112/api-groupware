@@ -17,7 +17,12 @@ import org.springframework.stereotype.Service;
 public class LoginService {
     private final MemberRepository memberRepository;
 
-    // 관리자 로그인
+    /**
+     * 관리자용 로그인
+     *
+     * @param request
+     * @return LoginResponse 토큰에 저장될 데이터
+     */
     public LoginResponse doLoginManager(ManagerLoginRequest request) {
         Member member = memberRepository.findByUsernameAndIsAdminTrue(request.getUsername()).orElseThrow(CValidNotAccountException::new);
 
@@ -30,7 +35,13 @@ public class LoginService {
         memberRepository.save(loginTime);
         return new LoginResponse.MemberLoginResponseBuilder(member).build();
     }
-    // 직원 로그인
+
+    /**
+     * 직원 로그인
+     *
+     * @param request
+     * @return LoginResponse 토큰에 저장될 데이터
+     */
     public LoginResponse doLoginUser(MemberLoginRequest request) {
         Member member = memberRepository.findByUsernameAndIsAdminFalse(request.getUsername()).orElseThrow(CValidNotAccountException::new);
 
@@ -43,6 +54,12 @@ public class LoginService {
         return new LoginResponse.MemberLoginResponseBuilder(member).build();
     }
 
+    /**
+     * 로그인 후 정보가 사용될 데이터
+     *
+     * @param memberId
+     * @return
+     */
     public LoginResponse getLoginInfo(long memberId) {
         Member member = memberRepository.findById(memberId).orElseThrow();
 
