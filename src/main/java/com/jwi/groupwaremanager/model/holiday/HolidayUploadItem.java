@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class HolidayUploadItem {
-    private Long memberId;
     @ApiModelProperty(notes = "결재 등록번호")
     private Long uploadId;
     @ApiModelProperty(notes = "직원명 + 부서명")
@@ -33,13 +32,12 @@ public class HolidayUploadItem {
     private String approvalState;
 
     @ApiModelProperty(notes = "승인시간 > 결재완료 때만 작동")
-    private LocalDateTime approvalDate;
+    private String approvalDate;
 
     @ApiModelProperty(notes = "반려시간 > 반려처리 때만 작동")
     private String companionDate;
 
     private HolidayUploadItem(HolidayUploadItemBuilder builder) {
-        this.memberId = builder.memberId;
         this.uploadId = builder.uploadId;
         this.memberFullName = builder.memberFullName;
         this.title = builder.title;
@@ -54,7 +52,6 @@ public class HolidayUploadItem {
     }
 
     public static class HolidayUploadItemBuilder implements CommonModelBuilder<HolidayUploadItem> {
-        private final Long memberId;
         private final Long uploadId;
         private final String memberFullName;
         private final String title;
@@ -64,11 +61,10 @@ public class HolidayUploadItem {
         private final LocalDateTime endHoliday;
         private final String useHoliday;
         private final String approvalState;
-        private final LocalDateTime approvalDate;
+        private final String approvalDate;
         private final String companionDate;
 
         public HolidayUploadItemBuilder(HolidayUpload holidayUpload) {
-            this.memberId = holidayUpload.getMember().getId();
             this.uploadId = holidayUpload.getId();
             this.memberFullName = holidayUpload.getMember().getName() + " [" + holidayUpload.getMember().getDepartment() + "]";
             this.title = holidayUpload.getTitle();
@@ -78,7 +74,7 @@ public class HolidayUploadItem {
             this.endHoliday = holidayUpload.getEndHoliday();
             this.useHoliday = holidayUpload.getUseHoliday() + "일";
             this.approvalState = holidayUpload.getApprovalState().getName();
-            this.approvalDate = holidayUpload.getApprovalDate();
+            this.approvalDate = holidayUpload.getApprovalDate() == null ? "-" : holidayUpload.getApprovalDate().toString();
             this.companionDate = holidayUpload.getCompanionDate() == null ? "-" : holidayUpload.getCompanionDate().toString();
         }
 

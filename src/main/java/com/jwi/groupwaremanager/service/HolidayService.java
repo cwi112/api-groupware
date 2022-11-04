@@ -59,8 +59,8 @@ public class HolidayService {
     }
 
     // 관리자가 전직원 휴가 신청 리스트를 볼 때
-    public HolidayUploadItem getUserUploads(long memberId) {
-        HolidayUpload holidayUpload = holidayUploadRepository.findById(memberId).orElseThrow(CMissingDataException::new);
+    public HolidayUploadItem getUserUploads(long uploadId) {
+        HolidayUpload holidayUpload = holidayUploadRepository.findById(uploadId).orElseThrow(CMissingDataException::new);
         return new HolidayUploadItem.HolidayUploadItemBuilder(holidayUpload).build();
     }
 

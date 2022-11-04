@@ -44,34 +44,17 @@ public class HolidayController {
         return ResponseService.getSuccessResult();
     }
 
-    @ApiOperation(value = "사용자가 년도별 연차결재 조회")
-    @GetMapping("/year/{memberId}")
-    public ListResult<HolidayUploadItem> getYearUploads(
-            @PathVariable long memberId,
-            int selectYear) {
-        return ResponseService.getListResult(holidayService.getYearUploads(memberId, selectYear), true);
-    }
-
     @ApiImplicitParams({
-            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
-    })
-    @ApiOperation(value = "직원이 자신이 올린 휴가를 볼 때")
-    @GetMapping("/get-upload/{memberId}")
-    public SingleResult<HolidayUploadItem> getUserUpload(@PathVariable long memberId) {
-        return ResponseService.getSingleResult(holidayService.getUserUpload(memberId));
-    }
-
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "memberId", value = "사원 등록번호", required = true)
+            @ApiImplicitParam(name = "uploadId", value = "사원 등록번호", required = true)
     })
     @ApiOperation(value = "휴가 디테일 조회")
-    @GetMapping("/get-uploads/{memberId}")
-    public SingleResult<HolidayUploadItem> getUserUploads(@PathVariable long memberId) {
-        return ResponseService.getSingleResult(holidayService.getUserUploads(memberId));
+    @GetMapping("/detail/{uploadId}")
+    public SingleResult<HolidayUploadItem> getUserUploads(@PathVariable long uploadId) {
+        return ResponseService.getSingleResult(holidayService.getUserUploads(uploadId));
     }
 
     @ApiOperation(value = "전직원 휴가리스트 조회")
-    @GetMapping("/upload-simple")
+    @GetMapping("/list-simple")
     public ListResult<HolidaySimpleList> getHolidaySimpleList() {
         return ResponseService.getListResult(holidayService.getUploadSimpleList(), true);
     }
@@ -98,6 +81,18 @@ public class HolidayController {
         return ResponseService.getSuccessResult();
     }
 
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "uploadId", value = "휴가 등록번호", required = true)
+    })
+    @ApiOperation(value = "휴가 결재")
+    @PutMapping("upload/{uploadId}")
+    public CommonResult putHolidayState(@PathVariable long uploadId, @RequestParam boolean isEnable) {
+        HolidayUpload holidayUpload = holidayService.getUploadId(uploadId);
+        holidayService.putHolidayState(holidayUpload, isEnable);
+
+        return ResponseService.getSuccessResult();
+    }
+
     // ----------사용자
 
     @ApiImplicitParams({
@@ -111,49 +106,20 @@ public class HolidayController {
         return ResponseService.getSuccessResult();
     }
 
-    @ApiOperation(value = "휴가 승인")
-    @PutMapping("/user/{memberId}/upload/{uploadId}")
-    public CommonResult putUserHolidayCompleted(@PathVariable long memberId, @PathVariable long uploadId) {
-        Member member = memberService.getMemberId(memberId);
-        HolidayUpload holidayUpload = holidayService.getUploadId(uploadId);
-        holidayService.putUserHolidayCompleted(member, holidayUpload);
-
-        return ResponseService.getSuccessResult();
+    @ApiOperation(value = "사용자가 년도별 연차결재 조회")
+    @GetMapping("/year/{memberId}")
+    public ListResult<HolidayUploadItem> getYearUploads(
+            @PathVariable long memberId,
+            int selectYear) {
+        return ResponseService.getListResult(holidayService.getYearUploads(memberId, selectYear), true);
     }
 
     @ApiImplicitParams({
-            @ApiImplicitParam(name = "uploadId", value = "휴가 등록번호", required = true)
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
     })
-    @ApiOperation(value = "휴가 결재")
-    @PutMapping("upload/{uploadId}")
-    public CommonResult putHolidayState(@PathVariable long uploadId, @RequestParam boolean isEnable) {
-        HolidayUpload holidayUpload = holidayService.getUploadId(uploadId);
-        holidayService.putHolidayState(holidayUpload, isEnable);
-
-        return ResponseService.getSuccessResult();
+    @ApiOperation(value = "직원이 자신이 올린 휴가를 볼 때")
+    @GetMapping("/get-upload/{memberId}")
+    public SingleResult<HolidayUploadItem> getUserUpload(@PathVariable long memberId) {
+        return ResponseService.getSingleResult(holidayService.getUserUpload(memberId));
     }
-
-
-
-    //    @ApiImplicitParams({
-//            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
-//    })
-//    @ApiOperation(value = "승인 처리")
-//    @PutMapping("/success/{memberId}")
-//    public CommonResult putApprovalState(@PathVariable long memberId) {
-//        holidayService.putApprovalState(memberId);
-//        return ResponseService.getSuccessResult();
-//    }
-
-//    @ApiImplicitParams({
-//            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true),
-//            @ApiImplicitParam(name = "uploadId", value = "휴가 등록번호", required = true)
-//    })
-//    @ApiOperation(value = "반려 처리")
-//    @PutMapping("/companion/{memberId}/upload/{uploadId}")
-//    public CommonResult putCompanion(@PathVariable long memberId, @PathVariable long uploadId) {
-//        Member member = memberService.getMemberId(memberId);
-//        holidayService.putCompanion(uploadId, member);
-//        return ResponseService.getSuccessResult();
-//    }
 }
