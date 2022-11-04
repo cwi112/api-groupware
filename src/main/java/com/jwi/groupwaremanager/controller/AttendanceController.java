@@ -2,7 +2,7 @@ package com.jwi.groupwaremanager.controller;
 
 import com.jwi.groupwaremanager.entity.Member;
 import com.jwi.groupwaremanager.enums.attendance.AttendanceType;
-import com.jwi.groupwaremanager.model.AttendanceResponse;
+import com.jwi.groupwaremanager.model.attendance.AttendanceResponse;
 import com.jwi.groupwaremanager.model.attendance.AttendanceDetailItem;
 import com.jwi.groupwaremanager.model.attendance.AttendanceListItem;
 import com.jwi.groupwaremanager.model.common.ListResult;
