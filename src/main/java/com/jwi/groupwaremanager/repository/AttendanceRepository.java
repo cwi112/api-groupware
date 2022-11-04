@@ -13,4 +13,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
     // 특정 직원이 이 날에 데이터 있는지 없는지
     Optional<Attendance> findByDateWorkAndMemberId(LocalDate dateWork, long memberId);
     List<Attendance> findAllByDateWorkLessThanEqualAndDateWorkGreaterThanEqual(LocalDate dateStart, LocalDate dateEnd);
+
+    long countByMember_IdAndDateWorkGreaterThanEqualAndDateWorkLessThanEqual(Long id, LocalDate dateStart, LocalDate dateEnd);
+
 }

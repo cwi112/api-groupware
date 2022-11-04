@@ -17,26 +17,26 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-@Api(tags = "출결 관리2")
+@Api(tags = "출결 관리")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/v1/attendance")
 public class AttendanceController {
-    private final AttendanceService attendanceTestService;
+    private final AttendanceService attendanceService;
 
     private final MemberService memberService;
 
     @ApiOperation(value = "출근 일부데이터 끌어오기")
     @GetMapping("/attendance-list")
     public ListResult<AttendanceListItem> getAttendanceList() {
-        return ResponseService.getListResult(attendanceTestService.getAttendanceList(), true);
+        return ResponseService.getListResult(attendanceService.getAttendanceList(), true);
     }
 
     @ApiOperation(value = "근태 상태 가져오기")
     @GetMapping("/type/member-id/{memberId}")
     public SingleResult<AttendanceResponse> getStatus(@PathVariable long memberId) {
         Member member = memberService.getMemberId(memberId);
-        return ResponseService.getSingleResult(attendanceTestService.getCurrentStatus(memberId));
+        return ResponseService.getSingleResult(attendanceService.getCurrentStatus(memberId));
     }
 
 
@@ -47,7 +47,7 @@ public class AttendanceController {
             @PathVariable long memberId
     ) {
         Member member = memberService.getMemberId(memberId);
-        return ResponseService.getSingleResult(attendanceTestService.doAttendanceChange(member, attendanceType));
+        return ResponseService.getSingleResult(attendanceService.doAttendanceChange(member, attendanceType));
     }
 
     @ApiImplicitParams({
@@ -56,6 +56,16 @@ public class AttendanceController {
     @ApiOperation(value = "직원 출근상세")
     @GetMapping("/detail/{memberId}")
     public SingleResult<AttendanceDetailItem> getAttendanceDetail(@PathVariable long memberId) {
-        return ResponseService.getSingleResult(attendanceTestService.getAttendanceDetail(memberId));
+        return ResponseService.getSingleResult(attendanceService.getAttendanceDetail(memberId));
+    }
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "memberId", value = "직원 등록번호", required = true)
+    })
+    @ApiOperation(value = "이달의 근무일수 확인(년, 월 안 줌)")
+    @GetMapping("/month-work-day-copy/{memberId}")
+    public long getMonthWorkDay(@PathVariable long memberId) {
+        Member member = memberService.getMemberId(memberId);
+        return attendanceService.getMonthWorkCopy(member);
     }
 }

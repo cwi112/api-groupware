@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Calendar;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
@@ -26,7 +27,7 @@ public class AttendanceService {
     private final MemberRepository memberRepository;
 
     /**
-     * 전 직원 출근정보 가져오기
+     * 전 직원 출근정보 가져오기 (년, 월 주지 않음)
      *
      * @return
      */
@@ -109,5 +110,23 @@ public class AttendanceService {
     public AttendanceDetailItem getAttendanceDetail(long memberId) {
         Attendance attendance = attendanceRepository.findById(memberId).orElseThrow(CMissingDataException::new);
         return new AttendanceDetailItem.AttendanceDetailItemBuilder(attendance).build();
+    }
+
+    /**
+     * 이달의 근무일수 가져오기
+     *
+     * @param member
+     * @return
+     */
+    public long getMonthWorkCopy(Member member) {
+        LocalDate dateStart = LocalDate.of(LocalDate.now().getYear(), LocalDate.now().getMonthValue(), 1);
+
+        Calendar cal = Calendar.getInstance();
+
+        int maxDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
+        LocalDate dateEnd = LocalDate.of(LocalDate.now().getYear(), LocalDate.now().getMonthValue(), maxDay);
+
+        return attendanceRepository.countByMember_IdAndDateWorkGreaterThanEqualAndDateWorkLessThanEqual
+                (member.getId(), dateStart, dateEnd);
     }
 }
