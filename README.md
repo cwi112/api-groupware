@@ -16,6 +16,13 @@
 
 Java 17, Spring Boot, JPA, PostgreSQL, Swagger
 
+## 실행
+
+```bash
+cp .env.example .env    # DB 정보를 채웁니다
+./gradlew bootRun
+```
+
 ## API 문서 화면
 
 ![직원 관리 API 목록](images/swagger2.png)
